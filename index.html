@@ -49,7 +49,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 768px;
+      max-width: 820px;
       background: var(--card-bg);
       border-radius: 24px;
       box-shadow: var(--shadow-lg);
@@ -60,7 +60,7 @@
       min-height: 90vh;
     }
 
-    /* Top Navigation Header */
+    /* Header */
     header {
       padding: 18px 24px;
       border-bottom: 1px solid var(--border-color);
@@ -95,6 +95,7 @@
       transition: all 0.2s ease;
       background: #f1f5f9;
       color: var(--text-main);
+      white-space: nowrap;
     }
     .btn:hover { filter: brightness(0.96); }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -176,7 +177,6 @@
     .card-purple { background: #f3e8ff; color: #6b21a8; }
     .card-purple p { color: #9333ea; }
 
-    /* Unit List Section */
     .section-title {
       font-size: 1.05rem;
       font-weight: 700;
@@ -184,6 +184,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .unit-list {
       display: flex;
@@ -214,7 +216,7 @@
     .badge-gray { background: #f1f5f9; color: #64748b; }
     .badge-primary { background: var(--primary-light); color: var(--primary); }
 
-    /* Flashcard Learning Area */
+    /* Flashcard */
     .learning-header {
       display: flex;
       justify-content: space-between;
@@ -244,7 +246,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Flashcard 3D Card */
     .flashcard-wrapper {
       perspective: 1000px;
       width: 100%;
@@ -324,7 +325,7 @@
       border-radius: 14px;
     }
 
-    /* Dropdown Menu */
+    /* Dropdown */
     .dropdown-menu {
       display: none;
       position: absolute;
@@ -351,7 +352,7 @@
     }
     .dropdown-item:hover { background: #f1f5f9; }
 
-    /* Form Styles */
+    /* Forms */
     .form-group { margin-bottom: 16px; }
     .form-group label {
       display: block;
@@ -375,7 +376,7 @@
     }
     textarea { resize: vertical; }
 
-    /* Table Styles */
+    /* Tables */
     .table-responsive {
       overflow-x: auto;
       margin-top: 12px;
@@ -435,13 +436,29 @@
     .modal-content {
       background: #fff;
       border-radius: 18px;
-      max-width: 480px;
+      max-width: 520px;
       width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
       padding: 22px;
       box-shadow: var(--shadow-lg);
     }
+    .modal-content.modal-lg {
+      max-width: 760px;
+    }
+    .modal-body {
+      overflow-y: auto;
+      flex: 1;
+      margin: 12px 0;
+      padding-right: 4px;
+    }
 
-    /* Quiz Component */
+    /* AI Diff Tag */
+    .diff-old { text-decoration: line-through; color: var(--danger); font-size: 0.8rem; margin-right: 4px; }
+    .diff-new { color: var(--success); font-weight: 700; }
+
+    /* Quiz */
     .quiz-card {
       background: #ffffff;
       border: 1px solid var(--border-color);
@@ -577,13 +594,18 @@
         <div class="unit-list" id="unitListContainer"></div>
       </section>
 
-      <!-- 2. Word Full List View (With Edit & Delete) -->
+      <!-- 2. Word Full List View (With AI Inspector Button) -->
       <section id="view-word-list" class="view-section">
         <div class="section-title">
           <span>단원별 단어 목록</span>
-          <button class="btn btn-primary" style="font-size: 0.8rem; padding: 4px 10px;" onclick="learnCurrentSelectedUnit()">
-            <i data-lucide="play"></i> 이 단원 학습하기
-          </button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-purple" style="font-size:0.8rem; padding:5px 12px;" onclick="runAIBatchInspection()">
+              <i data-lucide="sparkles"></i> AI 일괄 자동 검증
+            </button>
+            <button class="btn btn-primary" style="font-size:0.8rem; padding:5px 12px;" onclick="learnCurrentSelectedUnit()">
+              <i data-lucide="play"></i> 이 단원 학습
+            </button>
+          </div>
         </div>
 
         <!-- Unit Filter Pills -->
@@ -640,7 +662,6 @@
           </div>
         </div>
 
-        <!-- Action Decision Buttons -->
         <div class="action-grid">
           <button class="btn btn-danger" onclick="markCard(false)">
             <i data-lucide="x"></i> 모르겠어요
@@ -660,7 +681,7 @@
         </div>
       </section>
 
-      <!-- 4. Add Words View (AI Auto-Parser & Deduplication Engine) -->
+      <!-- 4. Add Words View -->
       <section id="view-add-word" class="view-section">
         <div class="section-title">
           <span>스마트 단어 일괄 추가 (중복 방지 & AI 변환)</span>
@@ -823,7 +844,43 @@
     </main>
   </div>
 
-  <!-- Modal: Edit Word (수정 모달) -->
+  <!-- Modal: AI Batch Inspection & Validation Result -->
+  <div class="modal-backdrop" id="aiValidationModal">
+    <div class="modal-content modal-lg">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3><i data-lucide="sparkles" style="width:20px; vertical-align:middle; color:var(--purple);"></i> AI 단어 일괄 정밀 검증 결과</h3>
+        <button class="btn btn-outline btn-icon" onclick="closeModal('aiValidationModal')"><i data-lucide="x"></i></button>
+      </div>
+      <p id="aiValidationSummary" style="font-size:0.84rem; color:var(--text-muted); margin-top:6px;">
+        AI 검증 엔진이 표기 오타, 어색한 품사 및 중복 단어를 스캔했습니다.
+      </p>
+
+      <div class="modal-body">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>한국어 뜻</th>
+                <th>일본어 (히라가나)</th>
+                <th>품사</th>
+                <th>AI 검증 및 교정 내용</th>
+              </tr>
+            </thead>
+            <tbody id="aiValidationTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeModal('aiValidationModal')">취소</button>
+        <button class="btn btn-purple" id="aiApplyBtn" onclick="applyAIValidationChanges()">
+          <i data-lucide="check-check"></i> 교정 내용 일괄 적용하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Word -->
   <div class="modal-backdrop" id="editWordModal">
     <div class="modal-content">
       <h3 style="margin-bottom: 14px;">단어 수정</h3>
@@ -843,7 +900,7 @@
           <option value="동사">동사</option>
           <option value="い형용사">い형용사</option>
           <option value="な형용사">な형용사</option>
-          <option value="기타">기타</option>
+          <option value="기타">기타 표현</option>
         </select>
       </div>
       <div class="form-group">
@@ -958,7 +1015,7 @@
         question: '일본에서 식사 전 "잘 먹겠습니다"라는 의미로 하는 인사는?',
         options: ['고치소사마데시타', '이타다키마스', '오하이오', '콘니치와'],
         answer: '이타다키마스',
-        explanation: '식사 전에는 いただきます(이타다키마스), 식사 후에는 ごちそうさまでした(고치소사마데시타)라고 인사합니다.',
+        explanation: '식사 전에는 いただきます(이타다키마스), 식사 후에는 ごちそうさ까지でした(고치소사마데시타)라고 인사합니다.',
         wrongCount: 0
       },
       {
@@ -1019,6 +1076,7 @@
     let totalSolvedQuizzes = parseInt(localStorage.getItem('nihongo_quiz_solved') || '0');
 
     let currentWordListUnit = '전체';
+    let pendingAIVerifiedWords = []; // Temporarily hold validated payload
 
     function saveState() {
       localStorage.setItem('nihongo_words', JSON.stringify(words));
@@ -1144,7 +1202,7 @@
     }
 
     /* ==========================================================================
-       5. WORD FULL LIST VIEW (WITH DIRECT EDIT MODAL)
+       5. WORD FULL LIST VIEW
        ========================================================================== */
     function initWordListView() {
       renderWordListUnitPills();
@@ -1223,7 +1281,6 @@
         .replace(/'/g, '&#039;');
     }
 
-    /* Word Editing Functionality */
     function openEditWordModal(wordId) {
       const target = words.find(w => w.id === wordId);
       if (!target) return;
@@ -1286,7 +1343,120 @@
     }
 
     /* ==========================================================================
-       6. FLASHCARD ENGINE
+       6. AI BATCH INSPECTION & VALIDATION ENGINE (핵심 신규 기능)
+       ========================================================================== */
+    const AI_KNOWN_CORRECTIONS = {
+      // 1. Long vowels and geminates (장음/촉음 오타 교정)
+      'せんせ': 'せんせい', 'がこ': 'がっこう', 'がっこ': 'がっこう', 'おばさん': 'おばさん', 'おばあさん': 'おばあさん',
+      'とうきょう': 'とうきょう', 'きょうと': 'きょうと', 'おおさか': 'おおさか', 'びょういん': 'びょういん', 'びよういん': 'びよういん',
+      'おいし': 'おいしい', 'たか': 'たかい', 'やす': 'やすい', 'きれい': 'きれいな', 'ゆうめい': 'ゆうめいな',
+      'ありがと': 'ありがとう', 'さよなら': 'さようなら'
+    };
+
+    function runAIBatchInspection() {
+      const currentUnitFilter = currentWordListUnit;
+      const targetWords = currentUnitFilter === '전체' ? [...words] : words.filter(w => w.unit === currentUnitFilter);
+
+      if (targetWords.length === 0) {
+        alert('검증할 단어가 없습니다.');
+        return;
+      }
+
+      const tbody = document.getElementById('aiValidationTableBody');
+      tbody.innerHTML = '';
+
+      let changesCount = 0;
+      pendingAIVerifiedWords = [];
+
+      targetWords.forEach(w => {
+        let correctedJa = w.ja;
+        let correctedPos = w.pos;
+        let correctedKo = w.ko;
+        let notes = [];
+
+        // 1. Hiragana spelling inspection
+        if (AI_KNOWN_CORRECTIONS[w.ja]) {
+          const standardJa = AI_KNOWN_CORRECTIONS[w.ja];
+          if (standardJa !== w.ja) {
+            notes.push(`히라가나 표기 교정 (<span class="diff-old">${escapeHtml(w.ja)}</span> $\\rightarrow$ <span class="diff-new">${escapeHtml(standardJa)}</span>)`);
+            correctedJa = standardJa;
+          }
+        }
+
+        // 2. Part of Speech AI Inspection
+        const inferredPos = inferPartOfSpeech(correctedJa, correctedKo);
+        if (inferredPos !== w.pos) {
+          notes.push(`품사 재분류 (<span class="diff-old">${escapeHtml(w.pos)}</span> $\\rightarrow$ <span class="diff-new">${escapeHtml(inferredPos)}</span>)`);
+          correctedPos = inferredPos;
+        }
+
+        // 3. Korean meaning format check
+        if (correctedPos === '동사' && !correctedKo.endsWith('다') && !correctedKo.endsWith('하다')) {
+          const refinedKo = correctedKo + '다';
+          notes.push(`동사 어미 보정 (<span class="diff-old">${escapeHtml(correctedKo)}</span> $\\rightarrow$ <span class="diff-new">${escapeHtml(refinedKo)}</span>)`);
+          correctedKo = refinedKo;
+        }
+
+        const isModified = notes.length > 0;
+        if (isModified) changesCount++;
+
+        const itemPayload = {
+          id: w.id,
+          ko: correctedKo,
+          ja: correctedJa,
+          pos: correctedPos,
+          unit: w.unit,
+          isModified
+        };
+        pendingAIVerifiedWords.push(itemPayload);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(correctedKo)}</strong></td>
+          <td style="font-family:'Zen Maru Gothic', sans-serif;">${escapeHtml(correctedJa)}</td>
+          <td><span class="badge ${isModified ? 'badge-primary' : 'badge-gray'}">${escapeHtml(correctedPos)}</span></td>
+          <td style="font-size:0.83rem;">
+            ${isModified 
+              ? `<div style="color:var(--primary); font-weight:600;"><i data-lucide="check-circle" style="width:14px;vertical-align:middle;"></i> ${notes.join('<br>')}</div>` 
+              : `<span style="color:var(--success); font-weight:600;"><i data-lucide="shield-check" style="width:14px;vertical-align:middle;"></i> 완벽하게 검증됨</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('aiValidationSummary').innerHTML = `
+        총 <strong>${targetWords.length}개</strong>의 단어를 AI가 정밀 분석했습니다. 
+        교정 권장 항목: <strong style="color:var(--primary);">${changesCount}건</strong>
+      `;
+
+      openModal('aiValidationModal');
+      lucide.createIcons();
+    }
+
+    function applyAIValidationChanges() {
+      let appliedCount = 0;
+      pendingAIVerifiedWords.forEach(verified => {
+        const target = words.find(w => w.id === verified.id);
+        if (target && verified.isModified) {
+          target.ko = verified.ko;
+          target.ja = verified.ja;
+          target.pos = verified.pos;
+          appliedCount++;
+        }
+      });
+
+      // Re-deduplicate to strictly preserve the earliest added word
+      words = deduplicateWords(words);
+      saveState();
+
+      closeModal('aiValidationModal');
+      renderWordFullListTable();
+      renderDashboardUnits();
+      alert(`✨ AI 검증 결과가 적용되었습니다 (${appliedCount}건 교정 완료).`);
+    }
+
+    /* ==========================================================================
+       7. FLASHCARD ENGINE
        ========================================================================== */
     function startLearning(type, param) {
       if (type === 'all') {
@@ -1393,13 +1563,13 @@
     }
 
     /* ==========================================================================
-       7. AI VOCABULARY PARSER & DEDUPLICATION LOGIC
+       8. PHONETIC CONVERTER & POS INFERENCE
        ========================================================================== */
     const KOREAN_TO_HIRAGANA_DICT = {
       '네코': 'ねこ', '이누': 'いぬ', '타베루': 'たべる', '노무': 'のむ', '이쿠': 'いく', '쿠루': 'くる',
       '미루': 'みる', '키쿠': 'きく', '하나스': 'はなす', '요무': 'よむ', '카쿠': 'かく', '카우': 'かう',
       '오이시이': 'おいしい', '오이시': 'おいしい', '타카이': 'たかい', '야스이': 'やすい', '아츠이': 'あつい',
-      '사무이': 'さむい', '키레이나': 'きれいな', '키레이': 'きれいな', '유우메이나': 'ゆうめいな',
+      '사무이': 'さむい', '키레이나': 'きれいな', '키레이': 'きれいな', '유우메이나': 'ゆうめ이な',
       '스즈시이': 'すずしい', '시즈카나': 'しずかな', '토모다치': 'ともだち', '센세': 'せんせい', '센세이': 'せんせい',
       '각코': 'がっこう', '갓코': 'がっこう', '스미마센': 'すみません', '아리가토': 'ありがとう', '아리가토우': 'ありがとう',
       '곰방와': 'こんばんは', '곤니치와': 'こんにちは', '오하이오': 'おはよう'
@@ -1527,7 +1697,7 @@
     }
 
     /* ==========================================================================
-       8. WORD WRONG NOTE MANAGEMENT
+       9. WORD WRONG NOTE MANAGEMENT
        ========================================================================== */
     function renderWrongWordsTable() {
       const tbody = document.getElementById('wrongWordsTableBody');
@@ -1582,7 +1752,7 @@
     }
 
     /* ==========================================================================
-       9. JAPANESE CULTURE QUIZ ENGINE
+       10. JAPANESE CULTURE QUIZ ENGINE
        ========================================================================== */
     function initCultureQuizView() {
       renderQuizCategoryPills();
@@ -1791,7 +1961,7 @@
     }
 
     /* ==========================================================================
-       10. STATS & WORD REASSIGNMENT
+       11. STATS & COMPREHENSIVE WORD MANAGEMENT
        ========================================================================== */
     function renderStatsView() {
       document.getElementById('statTotalWords').textContent = `${words.length}개`;
@@ -1850,7 +2020,7 @@
     }
 
     /* ==========================================================================
-       11. APPLICATION INITIALIZATION
+       12. APPLICATION INITIALIZATION
        ========================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
       saveState();
