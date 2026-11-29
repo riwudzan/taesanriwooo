@@ -69,9 +69,7 @@
       align-items: center;
       background: #fff;
     }
-    .logo-box {
-      cursor: pointer;
-    }
+    .logo-box { cursor: pointer; }
     .logo-box h1 {
       font-family: 'Zen Maru Gothic', sans-serif;
       font-size: 1.4rem;
@@ -79,15 +77,8 @@
       color: var(--text-main);
       letter-spacing: -0.5px;
     }
-    .logo-box p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-    .nav-actions {
-      display: flex;
-      gap: 8px;
-      position: relative;
-    }
+    .logo-box p { font-size: 0.82rem; color: var(--text-muted); }
+    .nav-actions { display: flex; gap: 8px; position: relative; }
 
     /* Global Buttons */
     .btn {
@@ -114,7 +105,7 @@
     .btn-outline { background: transparent; border-color: var(--border-color); }
     .btn-icon { padding: 8px; border-radius: 50%; }
 
-    /* Top/Section Nav Menu */
+    /* Navigation Bar */
     .nav-bar {
       display: flex;
       background: #f8fafc;
@@ -217,6 +208,7 @@
       padding: 4px 10px;
       border-radius: 20px;
       font-weight: 600;
+      display: inline-block;
     }
     .badge-green { background: #dcfce7; color: #15803d; }
     .badge-gray { background: #f1f5f9; color: #64748b; }
@@ -319,7 +311,6 @@
       color: #94a3b8;
     }
 
-    /* Action Grid */
     .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -396,8 +387,9 @@
       font-size: 0.88rem;
     }
     .custom-table th, .custom-table td {
-      padding: 10px 12px;
+      padding: 12px 10px;
       border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
     }
     .custom-table th {
       background: #f8fafc;
@@ -585,7 +577,7 @@
         <div class="unit-list" id="unitListContainer"></div>
       </section>
 
-      <!-- 2. Word Full List View (New: Unit-by-Unit Full Vocabulary) -->
+      <!-- 2. Word Full List View (With Edit & Delete) -->
       <section id="view-word-list" class="view-section">
         <div class="section-title">
           <span>단원별 단어 목록</span>
@@ -598,17 +590,17 @@
         <div class="filter-pills" id="wordListUnitPills"></div>
 
         <div class="form-group" style="margin-bottom: 12px;">
-          <input type="text" class="form-control" id="wordListSearchInput" placeholder="단어 검색 (한국어, 일본어)..." oninput="renderWordFullListTable()">
+          <input type="text" class="form-control" id="wordListSearchInput" placeholder="단어 검색 (한국어, 일본어, 품사)..." oninput="renderWordFullListTable()">
         </div>
 
         <div class="table-responsive">
           <table class="custom-table">
             <thead>
               <tr>
-                <th style="width: 30%;">한국어 뜻</th>
-                <th style="width: 30%;">일본어(히라가나)</th>
+                <th style="width: 25%;">한국어 뜻</th>
+                <th style="width: 25%;">일본어(히라가나)</th>
                 <th style="width: 20%;">품사</th>
-                <th style="width: 20%;">관리</th>
+                <th style="width: 30%; text-align: center;">관리</th>
               </tr>
             </thead>
             <tbody id="wordFullListTableBody"></tbody>
@@ -674,7 +666,7 @@
           <span>스마트 단어 일괄 추가 (중복 방지 & AI 변환)</span>
         </div>
         <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
-          발음(한글 독음)과 뜻을 한 줄씩 입력하면 AI 엔진이 자동으로 히라가나 교정 및 품사를 분류합니다. <strong>중복 단어는 최초 등록본만 보존됩니다.</strong>
+          발음(한글 독음)과 뜻을 한 줄씩 입력하면 AI 엔진이 자동으로 히라가나 교정 및 품사를 분류합니다. <strong>중복 단어는 최초 등록본만 유지됩니다.</strong>
         </p>
 
         <div class="form-group">
@@ -831,6 +823,40 @@
     </main>
   </div>
 
+  <!-- Modal: Edit Word (수정 모달) -->
+  <div class="modal-backdrop" id="editWordModal">
+    <div class="modal-content">
+      <h3 style="margin-bottom: 14px;">단어 수정</h3>
+      <input type="hidden" id="editWordId">
+      <div class="form-group">
+        <label>한국어 뜻</label>
+        <input type="text" id="editWordKo" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>일본어 (히라가나)</label>
+        <input type="text" id="editWordJa" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>품사</label>
+        <select class="form-select" id="editWordPos">
+          <option value="명사">명사</option>
+          <option value="동사">동사</option>
+          <option value="い형용사">い형용사</option>
+          <option value="な형용사">な형용사</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>단원</label>
+        <select class="form-select" id="editWordUnit"></select>
+      </div>
+      <div style="display:flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
+        <button class="btn btn-outline" onclick="closeModal('editWordModal')">취소</button>
+        <button class="btn btn-primary" onclick="saveEditedWord()">수정 완료</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Create Quiz Directly -->
   <div class="modal-backdrop" id="customQuizModal">
     <div class="modal-content">
@@ -968,7 +994,6 @@
       const seen = new Set();
       const uniqueList = [];
       for (const w of wordList) {
-        // Unique identifier key based on Japanese reading or Korean meaning
         const key = `${w.ja.trim()}_${w.ko.trim()}`;
         if (!seen.has(key)) {
           seen.add(key);
@@ -996,7 +1021,6 @@
     let currentWordListUnit = '전체';
 
     function saveState() {
-      words = deduplicateWords(words);
       localStorage.setItem('nihongo_words', JSON.stringify(words));
       localStorage.setItem('nihongo_units', JSON.stringify(units));
       localStorage.setItem('nihongo_quizzes', JSON.stringify(quizzes));
@@ -1092,6 +1116,9 @@
           saveState();
           renderDashboardUnits();
           renderUnitDropdowns();
+          if (document.getElementById('view-word-list').classList.contains('active')) {
+            renderWordListUnitPills();
+          }
         } else {
           alert('이미 존재하는 단원 이름입니다.');
         }
@@ -1101,7 +1128,8 @@
     function renderUnitDropdowns() {
       const selects = [
         document.getElementById('addWordUnitSelect'),
-        document.getElementById('manualUnitSelect')
+        document.getElementById('manualUnitSelect'),
+        document.getElementById('editWordUnit')
       ];
       selects.forEach(select => {
         if (!select) return;
@@ -1116,7 +1144,7 @@
     }
 
     /* ==========================================================================
-       5. WORD FULL LIST VIEW (NEW FEATURE)
+       5. WORD FULL LIST VIEW (WITH DIRECT EDIT MODAL)
        ========================================================================== */
     function initWordListView() {
       renderWordListUnitPills();
@@ -1167,17 +1195,76 @@
       list.forEach(w => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${w.ko}</strong></td>
-          <td style="font-family:'Zen Maru Gothic', sans-serif; font-size:1.02rem;">${w.ja}</td>
-          <td><span class="badge badge-primary">${w.pos}</span></td>
-          <td>
-            <button class="btn btn-outline" style="font-size:0.75rem; padding:3px 8px; color:var(--danger);" onclick="deleteSingleWord('${w.id}')">
-              삭제
+          <td><strong>${escapeHtml(w.ko)}</strong></td>
+          <td style="font-family:'Zen Maru Gothic', sans-serif; font-size:1.02rem;">${escapeHtml(w.ja)}</td>
+          <td><span class="badge badge-primary">${escapeHtml(w.pos)}</span></td>
+          <td style="text-align: center; white-space: nowrap;">
+            <button class="btn btn-outline" style="font-size:0.75rem; padding:4px 8px; margin-right:4px;" onclick="openEditWordModal('${w.id}')">
+              <i data-lucide="edit-3" style="width:13px;height:13px;"></i> 수정
+            </button>
+            <button class="btn btn-outline" style="font-size:0.75rem; padding:4px 8px; color:var(--danger);" onclick="deleteSingleWord('${w.id}')">
+              <i data-lucide="trash-2" style="width:13px;height:13px;"></i> 삭제
             </button>
           </td>
         `;
         tbody.appendChild(tr);
       });
+
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* Word Editing Functionality */
+    function openEditWordModal(wordId) {
+      const target = words.find(w => w.id === wordId);
+      if (!target) return;
+
+      renderUnitDropdowns();
+
+      document.getElementById('editWordId').value = target.id;
+      document.getElementById('editWordKo').value = target.ko;
+      document.getElementById('editWordJa').value = target.ja;
+      document.getElementById('editWordPos').value = target.pos;
+      document.getElementById('editWordUnit').value = target.unit;
+
+      openModal('editWordModal');
+    }
+
+    function saveEditedWord() {
+      const id = document.getElementById('editWordId').value;
+      const ko = document.getElementById('editWordKo').value.trim();
+      const ja = document.getElementById('editWordJa').value.trim();
+      const pos = document.getElementById('editWordPos').value;
+      const unit = document.getElementById('editWordUnit').value;
+
+      if (!ko || !ja) {
+        alert('한국어 뜻과 일본어를 모두 입력해 주세요.');
+        return;
+      }
+
+      const target = words.find(w => w.id === id);
+      if (target) {
+        target.ko = ko;
+        target.ja = ja;
+        target.pos = pos;
+        target.unit = unit;
+
+        saveState();
+        closeModal('editWordModal');
+        renderWordListUnitPills();
+        renderWordFullListTable();
+        renderDashboardUnits();
+        alert('단어가 성공적으로 수정되었습니다.');
+      }
     }
 
     function deleteSingleWord(wordId) {
@@ -1312,7 +1399,7 @@
       '네코': 'ねこ', '이누': 'いぬ', '타베루': 'たべる', '노무': 'のむ', '이쿠': 'いく', '쿠루': 'くる',
       '미루': 'みる', '키쿠': 'きく', '하나스': 'はなす', '요무': 'よむ', '카쿠': 'かく', '카우': 'かう',
       '오이시이': 'おいしい', '오이시': 'おいしい', '타카이': 'たかい', '야스이': 'やすい', '아츠이': 'あつい',
-      '사무이': '사むい', '키레이나': 'きれいな', '키레이': 'きれいな', '유우메이나': 'ゆうめいな',
+      '사무이': 'さむい', '키레이나': 'きれいな', '키레이': 'きれいな', '유우메이나': 'ゆうめいな',
       '스즈시이': 'すずしい', '시즈카나': 'しずかな', '토모다치': 'ともだち', '센세': 'せんせい', '센세이': 'せんせい',
       '각코': 'がっこう', '갓코': 'がっこう', '스미마센': 'すみません', '아리가토': 'ありがとう', '아리가토우': 'ありがとう',
       '곰방와': 'こんばんは', '곤니치와': 'こんにちは', '오하이오': 'おはよう'
@@ -1380,7 +1467,6 @@
           const jaConverted = isHiraganaAlready ? pronOrJa : convertHangulPronunciationToHiragana(pronOrJa);
           const pos = inferPartOfSpeech(jaConverted, koMeaning);
 
-          // Strictly preserve the FIRST registered word: check if either JA or KO duplicate exists
           const exists = words.some(w => w.ja.trim() === jaConverted.trim() || w.ko.trim() === koMeaning.trim());
           if (!exists) {
             words.push({
@@ -1458,9 +1544,9 @@
       wrongList.forEach(w => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${w.ko}</strong></td>
-          <td>${w.ja}</td>
-          <td><span class="badge badge-primary">${w.pos}</span></td>
+          <td><strong>${escapeHtml(w.ko)}</strong></td>
+          <td>${escapeHtml(w.ja)}</td>
+          <td><span class="badge badge-primary">${escapeHtml(w.pos)}</span></td>
           <td><span class="badge badge-gray" style="color:var(--danger);font-weight:700;">${w.wrongCount}회</span></td>
           <td>
             <button class="btn btn-outline" style="font-size:0.75rem;padding:3px 8px;" onclick="resetSingleWordWrong('${w.id}')">
@@ -1740,10 +1826,10 @@
         let unitOptions = units.map(u => `<option value="${u}" ${u === w.unit ? 'selected' : ''}>${u}</option>`).join('');
 
         tr.innerHTML = `
-          <td><strong>${w.ko}</strong></td>
-          <td>${w.ja}</td>
-          <td><span class="badge badge-primary">${w.pos}</span></td>
-          <td>${w.unit}</td>
+          <td><strong>${escapeHtml(w.ko)}</strong></td>
+          <td>${escapeHtml(w.ja)}</td>
+          <td><span class="badge badge-primary">${escapeHtml(w.pos)}</span></td>
+          <td>${escapeHtml(w.unit)}</td>
           <td>
             <select class="form-select" style="padding:2px 6px; font-size:0.78rem;" onchange="changeWordUnit('${w.id}', this.value)">
               ${unitOptions}
