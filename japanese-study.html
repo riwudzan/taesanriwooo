@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>にほんご スタディ - 일본어 단어 & 문화 학습</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard/Noto Sans KR & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', '"Noto Sans JP"', 'sans-serif'],
+                        jp: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        paper: '#F8F9FA',
+                        cardbg: '#FFFFFF',
+                        softblue: '#EEF4FF',
+                        softgreen: '#ECFDF5',
+                        softamber: '#FFFBEB',
+                        softpurple: '#F5F3FF',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F6F9;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        /* 3D Flashcard Flip Animation */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Modal Container -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div id="modal-box" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 transform transition-all">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-800 mb-2">알림</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
+            <div id="modal-input-wrap" class="hidden mb-5">
+                <input type="text" id="modal-input" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">취소</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Top Header -->
+    <header class="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-jp font-bold text-sm">あ</span>
+            <span class="font-bold text-lg tracking-tight text-slate-800 font-jp">にほんご スタディ</span>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-68 bg-white border-r border-slate-200 transform -translate-x-full md:translate-x-0 md:static md:w-64 flex flex-col transition-transform duration-200 ease-in-out shrink-0">
+        <!-- Brand Logo -->
+        <div class="p-5 border-b border-slate-100 hidden md:flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-jp font-bold text-lg shadow-sm">
+                日
+            </div>
+            <div>
+                <h1 class="font-bold text-lg text-slate-800 font-jp leading-tight">にほんご スタディ</h1>
+                <p class="text-xs text-slate-400">스마트 일본어 & 문화 암기</p>
+            </div>
+        </div>
+
+        <!-- Nav Menu Items -->
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+            <!-- 1. 홈 -->
+            <button onclick="navigateTo('home')" data-nav="home" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-slate-100 transition">
+                <i class="fa-solid fa-house w-5 text-center text-indigo-500"></i>
+                <span>1. 홈 대시보드</span>
+            </button>
+
+            <!-- 2. 단어 학습 -->
+            <div class="pt-2">
+                <div class="px-3.5 py-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                    <span>2. 단어 학습</span>
+                </div>
+                <div class="space-y-0.5 mt-1">
+                    <button onclick="startStudy('all', 'all')" data-nav="study-all" class="nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-layer-group w-4 text-center text-blue-500"></i>전체 단어</span>
+                        <span id="nav-count-all" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="navigateTo('units')" data-nav="units" class="nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-folder-open w-4 text-center text-amber-500"></i>단원별 단어</span>
+                        <span id="nav-count-units" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">4</span>
+                    </button>
+                    <button onclick="startStudy('pos', '명사')" data-nav="study-pos-명사" class="nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-cube w-4 text-center text-emerald-500"></i>명사</span>
+                        <span id="nav-count-명사" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="startStudy('pos', '동사')" data-nav="study-pos-동사" class="nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-person-running w-4 text-center text-teal-500"></i>동사</span>
+                        <span id="nav-count-동사" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="startStudy('pos', '형용사')" data-nav="study-pos-형용사" class="nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-sparkles w-4 text-center text-purple-500"></i>형용사 (い/な)</span>
+                        <span id="nav-count-형용사" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="startStudy('pos', '기타 표현')" data-nav="study-pos-기타 표현" class="nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-comment-dots w-4 text-center text-rose-400"></i>기타 표현</span>
+                        <span id="nav-count-기타 표현" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. 단어 추가 & 4. 단어 오답노트 -->
+            <div class="pt-2 space-y-0.5">
+                <button onclick="navigateTo('add-word')" data-nav="add-word" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-plus-circle w-5 text-center text-emerald-600"></i>
+                    <span>3. 단어 추가 / 관리</span>
+                </button>
+                <button onclick="navigateTo('word-wrong')" data-nav="word-wrong" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-book-bookmark w-5 text-center text-amber-500"></i>4. 단어 오답노트</span>
+                    <span id="nav-count-wrong" class="text-xs bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- 5. 일본 문화 퀴즈 -->
+            <div class="pt-2">
+                <div class="px-3.5 py-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                    5. 일본 문화 퀴즈
+                </div>
+                <div class="space-y-0.5 mt-1">
+                    <button onclick="navigateTo('quiz-play')" data-nav="quiz-play" class="nav-item w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-landmark w-4 text-center text-purple-600"></i><span>퀴즈 풀기</span>
+                    </button>
+                    <button onclick="navigateTo('quiz-create')" data-nav="quiz-create" class="nav-item w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-pen-to-square w-4 text-center text-indigo-500"></i><span>퀴즈 직접 만들기</span>
+                    </button>
+                    <button onclick="navigateTo('quiz-ai')" data-nav="quiz-ai" class="nav-item w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-fuchsia-500"></i><span>AI 퀴즈 생성</span>
+                    </button>
+                    <button onclick="navigateTo('quiz-wrong')" data-nav="quiz-wrong" class="nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-exclamation w-4 text-center text-rose-500"></i>문화 퀴즈 오답노트</span>
+                        <span id="nav-count-quiz-wrong" class="text-xs bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6. 학습 통계 & 7. 설정 -->
+            <div class="pt-2 border-t border-slate-100 space-y-0.5">
+                <button onclick="navigateTo('stats')" data-nav="stats" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-sky-500"></i>
+                    <span>6. 학습 통계</span>
+                </button>
+                <button onclick="navigateTo('settings')" data-nav="settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-gear w-5 text-center text-slate-500"></i>
+                    <span>7. 설정</span>
+                </button>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Backdrop for Mobile Sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden md:hidden"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 md:p-8 pb-20">
+
+        <!-- ==========================================
+             VIEW 1: HOME DASHBOARD (홈 대시보드)
+        =========================================== -->
+        <section id="view-home" class="view-section space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 font-jp tracking-tight">にほんご スタディ</h2>
+                        <p class="text-sm text-slate-500 mt-1">일본어 단어 암기와 문화 상식을 한곳에서 학습하세요</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-100 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 self-start">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>현재 학습 모드: <strong id="home-mode-badge" class="text-indigo-600">한 → 일</strong></span>
+                    </div>
+                </div>
+
+                <!-- 4 Core Dashboard Cards (Matching Reference UI) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <!-- Card 1: 단어 학습 -->
+                    <div onclick="startStudy('all', 'all')" class="cursor-pointer group bg-[#EEF4FF] hover:bg-[#E2ECFF] border border-blue-100 rounded-2xl p-5 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-white text-blue-600 flex items-center justify-center shadow-2xs mb-3 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-book-open text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">단어 학습</h3>
+                        <p class="text-sm text-slate-600 mt-0.5">단원·품사별 플래시카드 암기 (<span id="home-total-words">26</span>개)</p>
+                    </div>
+
+                    <!-- Card 2: 동사·형용사 -->
+                    <div onclick="startStudy('pos', '동사·형용사')" class="cursor-pointer group bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-emerald-100 rounded-2xl p-5 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-white text-emerald-600 flex items-center justify-center shadow-2xs mb-3 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-language text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">동사·형용사</h3>
+                        <p class="text-sm text-slate-600 mt-0.5">품사별 집중 복습 (<span id="home-verb-adj-count">0</span>개)</p>
+                    </div>
+
+                    <!-- Card 3: 오답노트 -->
+                    <div onclick="navigateTo('word-wrong')" class="cursor-pointer group bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-amber-100 rounded-2xl p-5 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-white text-amber-600 flex items-center justify-center shadow-2xs mb-3 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-file-pen text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">오답노트</h3>
+                        <p class="text-sm text-slate-600 mt-0.5">자주 틀린 단어 모음 (<span id="home-wrong-count">0</span>개)</p>
+                    </div>
+
+                    <!-- Card 4: 일본 문화 퀴즈 -->
+                    <div onclick="navigateTo('quiz-play')" class="cursor-pointer group bg-[#F5F3FF] hover:bg-[#EDE9FE] border border-purple-100 rounded-2xl p-5 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-white text-purple-600 flex items-center justify-center shadow-2xs mb-3 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-torii-gate text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">일본 문화 퀴즈</h3>
+                        <p class="text-sm text-slate-600 mt-0.5">문화 상식 테스트 & AI 문제 생성</p>
+                    </div>
+                </div>
+
+                <!-- 단원별 단어장 섹션 -->
+                <div class="border-t border-slate-100 pt-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-800">단원별 단어장</h3>
+                        <button onclick="openAddUnitModal()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> 새 단원 추가
+                        </button>
+                    </div>
+                    <div id="home-unit-list" class="divide-y divide-slate-100">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Summary Strip -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 text-center">
+                    <div class="text-xs text-slate-500 mb-1">전체 단어</div>
+                    <div id="stat-strip-total" class="text-xl sm:text-2xl font-bold text-slate-800">26</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 text-center">
+                    <div class="text-xs text-slate-500 mb-1">아는 단어</div>
+                    <div id="stat-strip-known" class="text-xl sm:text-2xl font-bold text-emerald-600">0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 text-center">
+                    <div class="text-xs text-slate-500 mb-1">오답 단어</div>
+                    <div id="stat-strip-wrong" class="text-xl sm:text-2xl font-bold text-amber-600">0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 2: FLASHCARD STUDY (플래시카드 학습)
+        =========================================== -->
+        <section id="view-study" class="view-section hidden space-y-5">
+            <!-- Top Bar: Deck Title, Counts, Mode Indicator, and 3-Dot Menu -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs relative">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="study-deck-title" class="text-lg sm:text-xl font-bold text-slate-800">전체 단어장</h2>
+                            <span id="study-mode-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
+                                한 → 일 모드
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            전체 <strong id="study-total-count" class="text-slate-700">0</strong>개 · 
+                            아는 단어 <strong id="study-known-count" class="text-emerald-600">0</strong>개 · 
+                            오답 <strong id="study-wrong-count" class="text-amber-600">0</strong>개
+                        </p>
+                    </div>
+
+                    <!-- Three-Dot Menu Button (⋯) -->
+                    <div class="relative">
+                        <button id="three-dot-btn" onclick="toggleThreeDotMenu(event)" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition" title="학습 모드 및 옵션">
+                            <i class="fa-solid fa-ellipsis text-lg"></i>
+                        </button>
+                        <!-- Dropdown Menu -->
+                        <div id="three-dot-menu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-30">
+                            <div class="px-4 py-1.5 text-xs font-bold text-slate-400">한/일 방향 전환</div>
+                            <button onclick="setStudyDirection('ko-to-jp')" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 flex items-center justify-between">
+                                <span><strong class="text-indigo-600">한 → 일</strong> 모드 (뜻 → 히라가나)</span>
+                                <i id="check-ko-to-jp" class="fa-solid fa-check text-indigo-600"></i>
+                            </button>
+                            <button onclick="setStudyDirection('jp-to-ko')" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 flex items-center justify-between">
+                                <span><strong class="text-emerald-600">일 → 한</strong> 모드 (히라가나 → 뜻)</span>
+                                <i id="check-jp-to-ko" class="fa-solid fa-check text-emerald-600 hidden"></i>
+                            </button>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <button onclick="shuffleStudyDeck()" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                                <i class="fa-solid fa-shuffle w-4 text-slate-400"></i> 카드 순서 섞기
+                            </button>
+                            <button onclick="restartStudyDeck()" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-left w-4 text-slate-400"></i> 처음부터 다시 학습하기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter & Search Bar inside Study View -->
+                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="study-search-input" oninput="handleStudySearch()" placeholder="현재 단어장에서 한국어 또는 히라가나 검색..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="shuffleStudyDeck()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-shuffle"></i> 섞기
+                        </button>
+                        <button onclick="restartStudyDeck()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-rotate-right"></i> 처음부터
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+                        <span>학습 진행률</span>
+                        <span id="study-progress-text" class="font-semibold text-indigo-600">0 / 0 (0%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="study-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcard Stage -->
+            <div id="flashcard-stage" class="flex flex-col items-center justify-center py-2">
+                <!-- Card Container -->
+                <div id="flashcard-wrapper" onclick="flipCard()" class="w-full max-w-xl h-72 sm:h-84 perspective-1000 cursor-pointer select-none">
+                    <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+                        <!-- Front Face -->
+                        <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span id="card-front-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">1단원 · 명사</span>
+                                <span id="card-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-50 text-slate-400">미학습</span>
+                            </div>
+                            <div class="text-center my-auto px-2">
+                                <p id="card-front-label" class="text-xs text-slate-400 mb-2">한국어 뜻</p>
+                                <h3 id="card-front-text" class="text-3xl sm:text-5xl font-bold text-slate-800 break-keep leading-snug">만나다</h3>
+                            </div>
+                            <div class="text-center text-xs text-slate-400 flex items-center justify-center gap-1.5">
+                                <i class="fa-regular fa-hand-pointer"></i> 카드를 클릭하면 뒷면이 보입니다
+                            </div>
+                        </div>
+
+                        <!-- Back Face -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-indigo-50/70 rounded-3xl border-2 border-indigo-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span id="card-back-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-white text-indigo-600">정답 확인</span>
+                                <span id="card-wrong-counter" class="text-xs font-semibold text-amber-600"></span>
+                            </div>
+                            <div class="text-center my-auto px-2">
+                                <p id="card-back-label" class="text-xs text-indigo-500 font-medium mb-2">일본어 (히라가나)</p>
+                                <h3 id="card-back-text" class="text-4xl sm:text-5xl font-bold text-indigo-950 font-jp break-keep leading-snug">あう</h3>
+                            </div>
+                            <div class="text-center text-xs text-indigo-400">
+                                아래 버튼을 눌러 학습 결과를 기록하세요
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons: 모르겠어요 / 알고 있어요 -->
+                <div id="study-action-buttons" class="w-full max-w-xl grid grid-cols-2 gap-3 sm:gap-4 mt-6">
+                    <button onclick="markCurrentWord(false)" class="py-4 px-5 rounded-2xl bg-white hover:bg-amber-50 active:scale-[0.99] border-2 border-amber-200 text-amber-700 font-bold text-base sm:text-lg shadow-2xs flex items-center justify-center gap-2.5 transition">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                        <span>모르겠어요</span>
+                    </button>
+                    <button onclick="markCurrentWord(true)" class="py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-sm flex items-center justify-center gap-2.5 transition">
+                        <i class="fa-solid fa-check text-xl"></i>
+                        <span>알고 있어요</span>
+                    </button>
+                </div>
+
+                <!-- Prev / Next Navigation -->
+                <div class="w-full max-w-xl flex items-center justify-between mt-4 px-1">
+                    <button onclick="prevCard()" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-white border border-transparent hover:border-slate-200 transition">
+                        <i class="fa-solid fa-chevron-left mr-1"></i> 이전 카드
+                    </button>
+                    <span id="card-index-indicator" class="text-xs font-semibold text-slate-400">1 / 26</span>
+                    <button onclick="nextCard()" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-white border border-transparent hover:border-slate-200 transition">
+                        다음 카드 <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty or Completed State -->
+            <div id="study-empty-state" class="hidden bg-white rounded-3xl p-10 text-center border border-slate-200/80">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-regular fa-folder-open"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-1">표시할 단어가 없습니다</h3>
+                <p class="text-sm text-slate-500 mb-5">선택한 분류에 단어가 없거나 검색 결과가 없습니다.</p>
+                <button onclick="navigateTo('add-word')" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">
+                    새 단어 추가하기
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 3: UNIT MANAGEMENT (단원별 단어장)
+        =========================================== -->
+        <section id="view-units" class="view-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">단원별 단어장 관리</h2>
+                        <p class="text-sm text-slate-500 mt-1">단원을 선택해 학습하거나 새 단원 추가 및 이름을 수정할 수 있습니다.</p>
+                    </div>
+                    <button onclick="openAddUnitModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 self-start transition">
+                        <i class="fa-solid fa-plus"></i> 새 단원 추가
+                    </button>
+                </div>
+
+                <!-- Unit Cards Grid -->
+                <div id="units-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Sub-filter: 형용사 세분화 및 품사별 바로가기 -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80">
+                <h3 class="text-base font-bold text-slate-800 mb-4">품사별 바로 학습하기</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                    <button onclick="startStudy('pos', '명사')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 text-left transition">
+                        <div class="text-xs text-slate-500">품사</div>
+                        <div class="font-bold text-slate-800 mt-0.5">명사</div>
+                        <div id="unit-pos-count-명사" class="text-xs font-semibold text-indigo-600 mt-1">0개</div>
+                    </button>
+                    <button onclick="startStudy('pos', '동사')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 text-left transition">
+                        <div class="text-xs text-slate-500">품사</div>
+                        <div class="font-bold text-slate-800 mt-0.5">동사</div>
+                        <div id="unit-pos-count-동사" class="text-xs font-semibold text-indigo-600 mt-1">0개</div>
+                    </button>
+                    <button onclick="startStudy('pos', 'い형용사')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 text-left transition">
+                        <div class="text-xs text-slate-500">형용사</div>
+                        <div class="font-bold text-slate-800 mt-0.5">い형용사</div>
+                        <div id="unit-pos-count-い형용사" class="text-xs font-semibold text-indigo-600 mt-1">0개</div>
+                    </button>
+                    <button onclick="startStudy('pos', 'な형용사')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 text-left transition">
+                        <div class="text-xs text-slate-500">형용사</div>
+                        <div class="font-bold text-slate-800 mt-0.5">な형용사</div>
+                        <div id="unit-pos-count-な형용사" class="text-xs font-semibold text-indigo-600 mt-1">0개</div>
+                    </button>
+                    <button onclick="startStudy('pos', '기타 표현')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 text-left transition">
+                        <div class="text-xs text-slate-500">회화/기타</div>
+                        <div class="font-bold text-slate-800 mt-0.5">기타 표현</div>
+                        <div id="unit-pos-count-기타 표현" class="text-xs font-semibold text-indigo-600 mt-1">0개</div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 4: ADD & MANAGE WORDS (단어 추가 및 관리)
+        =========================================== -->
+        <section id="view-add-word" class="view-section hidden space-y-6">
+            <!-- Add New Word Form -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-1">새 일본어 단어 추가</h2>
+                <p class="text-sm text-slate-500 mb-6">단원 및 품사를 지정해 추가하면 모든 분류에서 자동으로 연동됩니다.</p>
+
+                <form id="add-word-form" onsubmit="handleAddWord(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">한국어 뜻 *</label>
+                        <input type="text" id="input-word-ko" placeholder="예: 사과, 먹다, 예쁘다" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">일본어 단어 (히라가나) *</label>
+                        <input type="text" id="input-word-jp" placeholder="예: りんご, たべる, きれい" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-jp focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">단원 선택</label>
+                        <select id="input-word-unit" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">품사 분류</label>
+                        <select id="input-word-pos" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                            <option value="명사">명사</option>
+                            <option value="동사">동사</option>
+                            <option value="い형용사">い형용사</option>
+                            <option value="な형용사">な형용사</option>
+                            <option value="기타 표현">기타 표현</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2 pt-2">
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus"></i> 단어장에 추가하기
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- All Words Search & Move Unit Table -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">전체 단어 목록 및 단원 이동</h3>
+                        <p class="text-xs text-slate-500">단어를 검색하거나 다른 단원으로 이동·삭제할 수 있습니다.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="manage-search-input" oninput="renderWordManageList()" placeholder="단어 검색..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs text-slate-500">
+                                <th class="py-3 px-3">한국어 뜻</th>
+                                <th class="py-3 px-3">일본어</th>
+                                <th class="py-3 px-3">품사</th>
+                                <th class="py-3 px-3">단원 이동</th>
+                                <th class="py-3 px-3 text-right">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-manage-tbody" class="divide-y divide-slate-100">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 5: WORD WRONG NOTE (단어 오답노트)
+        =========================================== -->
+        <section id="view-word-wrong" class="view-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">단어 오답노트</h2>
+                        <p class="text-sm text-slate-500 mt-1">틀린 횟수가 많은 순서대로 정렬됩니다. 다시 맞혀도 직접 제외하기 전까지 유지됩니다.</p>
+                    </div>
+                    <button id="btn-study-wrong-words" onclick="startStudy('wrong', 'wrong')" class="px-5 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm shadow-sm flex items-center gap-2 self-start transition">
+                        <i class="fa-solid fa-play"></i> 오답 단어만 집중 학습하기
+                    </button>
+                </div>
+
+                <div id="word-wrong-list" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 6: JAPANESE CULTURE QUIZ - PLAY (문화 퀴즈 풀기)
+        =========================================== -->
+        <section id="view-quiz-play" class="view-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">일본 문화 상식 퀴즈</h2>
+                        <p class="text-sm text-slate-500 mt-1">카테고리별로 일본의 지리, 역사, 음식, 생활문화를 퀴즈로 익혀보세요.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openAddQuizCategoryModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">
+                            + 카테고리 추가
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div id="quiz-category-pills" class="flex flex-wrap gap-2 mb-6">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Quiz Score & Progress Header -->
+                <div id="quiz-play-area" class="bg-slate-50 rounded-2xl p-5 sm:p-7 border border-slate-200/80">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200 text-xs sm:text-sm">
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-current-category" class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-bold">전체 카테고리</span>
+                            <span id="quiz-counter" class="font-semibold text-slate-600">문제 1 / 8</span>
+                        </div>
+                        <div class="font-bold text-indigo-600">
+                            점수: <span id="quiz-score-text">0</span>점 (정답률 <span id="quiz-accuracy-text">0</span>%)
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="mb-6">
+                        <span id="quiz-type-badge" class="inline-block text-xs font-bold text-slate-400 mb-1.5">객관식 퀴즈</span>
+                        <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed"></h3>
+                    </div>
+
+                    <!-- Options Container -->
+                    <div id="quiz-options-container" class="space-y-2.5">
+                        <!-- Options rendered dynamically -->
+                    </div>
+
+                    <!-- Explanation Box (Hidden until answered) -->
+                    <div id="quiz-feedback-box" class="hidden mt-6 p-4 rounded-2xl border">
+                        <div id="quiz-feedback-title" class="font-bold text-base mb-1"></div>
+                        <p id="quiz-feedback-explanation" class="text-sm leading-relaxed"></p>
+                    </div>
+
+                    <!-- Next Button -->
+                    <div class="mt-6 flex justify-between items-center">
+                        <button onclick="resetCurrentQuizSession()" class="text-xs font-semibold text-slate-500 hover:text-slate-700">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> 퀴즈 다시 시작
+                        </button>
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition">
+                            다음 문제 <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Empty Quiz State -->
+                <div id="quiz-empty-state" class="hidden text-center py-10">
+                    <p class="text-slate-500 mb-4">선택한 카테고리에 등록된 퀴즈가 없습니다.</p>
+                    <button onclick="navigateTo('quiz-create')" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold">
+                        새 퀴즈 직접 만들기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 7: CREATE CULTURE QUIZ (퀴즈 직접 만들기)
+        =========================================== -->
+        <section id="view-quiz-create" class="view-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-1">일본 문화 퀴즈 직접 만들기</h2>
+                <p class="text-sm text-slate-500 mb-6">객관식(4지선다) 또는 OX 퀴즈를 직접 출제해 저장할 수 있습니다.</p>
+
+                <form id="create-quiz-form" onsubmit="handleCreateQuiz(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">카테고리</label>
+                            <select id="create-quiz-category" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">문제 유형</label>
+                            <select id="create-quiz-type" onchange="toggleQuizTypeInputs()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                                <option value="multiple">객관식 (A, B, C, D)</option>
+                                <option value="ox">OX 퀴즈 (O / X)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">문제 입력 *</label>
+                        <input type="text" id="create-quiz-question" placeholder="예: 일본의 수도는 어디인가요?" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Multiple Choice Options -->
+                    <div id="create-multiple-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">선택지 A *</label>
+                            <input type="text" id="create-opt-0" placeholder="예: 오사카" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">선택지 B *</label>
+                            <input type="text" id="create-opt-1" placeholder="예: 도쿄" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">선택지 C *</label>
+                            <input type="text" id="create-opt-2" placeholder="예: 교토" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">선택지 D *</label>
+                            <input type="text" id="create-opt-3" placeholder="예: 삿포로" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">정답 선택</label>
+                            <select id="create-multiple-answer" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                                <option value="0">선택지 A</option>
+                                <option value="1">선택지 B</option>
+                                <option value="2">선택지 C</option>
+                                <option value="3">선택지 D</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- OX Answer Selection -->
+                    <div id="create-ox-options" class="hidden">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">정답 선택 (O / X)</label>
+                        <select id="create-ox-answer" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <option value="0">O (맞다)</option>
+                            <option value="1">X (틀리다)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">간단한 해설 *</label>
+                        <textarea id="create-quiz-explanation" rows="2" placeholder="예: 도쿄는 일본의 수도이자 정치와 경제의 중심지입니다." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+
+                    <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
+                        퀴즈 저장하기
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 8: AI QUIZ GENERATOR (AI 퀴즈 생성)
+        =========================================== -->
+        <section id="view-quiz-ai" class="view-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">AI 일본 문화 퀴즈 자동 생성</h2>
+                </div>
+                <p class="text-sm text-slate-500 mb-6">공부하고 싶은 주제나 본문 내용을 입력하면 Gemini AI가 객관식·OX 퀴즈를 자동으로 생성해 퀴즈장에 추가합니다.</p>
+
+                <!-- Sample Topic Chips -->
+                <div class="mb-4">
+                    <div class="text-xs font-bold text-slate-500 mb-2">추천 주제 클릭하여 바로 입력:</div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="fillAiTopic('일본의 수도와 주요 도시')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-xs font-medium text-slate-700 transition">일본의 수도와 주요 도시</button>
+                        <button type="button" onclick="fillAiTopic('일본의 전통문화')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-xs font-medium text-slate-700 transition">일본의 전통문화</button>
+                        <button type="button" onclick="fillAiTopic('일본의 음식 문화')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-xs font-medium text-slate-700 transition">일본의 음식 문화</button>
+                        <button type="button" onclick="fillAiTopic('일본의 학교생활')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-xs font-medium text-slate-700 transition">일본의 학교생활</button>
+                        <button type="button" onclick="fillAiTopic('일본의 명절과 축제')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-xs font-medium text-slate-700 transition">일본의 명절과 축제</button>
+                        <button type="button" onclick="fillAiTopic('일본의 교통문화')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-xs font-medium text-slate-700 transition">일본의 교통문화</button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">주제 또는 학습 내용 입력</label>
+                        <textarea id="ai-topic-input" rows="3" placeholder="예: 일본의 신칸센과 전철 이용 에티켓, 또는 일본의 대표 축제인 마쓰리에 대해 퀴즈를 만들어줘." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-fuchsia-500"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">저장할 카테고리</label>
+                            <select id="ai-quiz-category" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">문제 유형</label>
+                            <select id="ai-quiz-type" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                                <option value="mixed">객관식 + OX 혼합 (3문제)</option>
+                                <option value="multiple">객관식 4지선다 (3문제)</option>
+                                <option value="ox">OX 퀴즈 (3문제)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button id="ai-generate-btn" onclick="generateQuizzesWithAI()" class="px-6 py-3 bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold rounded-xl text-sm shadow-sm flex items-center gap-2 transition">
+                        <i class="fa-solid fa-sparkles"></i> AI로 퀴즈 생성하기
+                    </button>
+                </div>
+
+                <!-- Generated Preview Container -->
+                <div id="ai-generated-result" class="hidden mt-6 pt-6 border-t border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">생성된 퀴즈 미리보기 (자동 저장됨)</h3>
+                        <button onclick="navigateTo('quiz-play')" class="text-xs font-bold text-indigo-600 hover:underline">
+                            바로 퀴즈 풀러 가기 →
+                        </button>
+                    </div>
+                    <div id="ai-preview-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 9: CULTURE QUIZ WRONG NOTE (문화 퀴즈 오답노트)
+        =========================================== -->
+        <section id="view-quiz-wrong" class="view-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">문화 퀴즈 오답노트</h2>
+                        <p class="text-sm text-slate-500 mt-1">퀴즈에서 틀렸던 문제를 복습하고 오답 문제만 다시 풀 수 있습니다.</p>
+                    </div>
+                    <button onclick="startWrongQuizMode()" class="px-5 py-3 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl text-sm shadow-sm flex items-center gap-2 self-start transition">
+                        <i class="fa-solid fa-rotate-right"></i> 오답 문제만 다시 풀기
+                    </button>
+                </div>
+
+                <div id="quiz-wrong-list" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 10: STATISTICS (학습 통계)
+        =========================================== -->
+        <section id="view-stats" class="view-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-6">종합 학습 통계</h2>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/60">
+                        <div class="text-xs text-slate-500">전체 등록 단어</div>
+                        <div id="stats-total-words" class="text-2xl font-bold text-slate-800 mt-1">0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                        <div class="text-xs text-emerald-700">암기 완료 (아는 단어)</div>
+                        <div id="stats-known-words" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+                        <div class="text-xs text-amber-700">단어 오답 누적</div>
+                        <div id="stats-wrong-words" class="text-2xl font-bold text-amber-700 mt-1">0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-purple-50 border border-purple-100">
+                        <div class="text-xs text-purple-700">문화 퀴즈 정답률</div>
+                        <div id="stats-quiz-rate" class="text-2xl font-bold text-purple-700 mt-1">0%</div>
+                    </div>
+                </div>
+
+                <h3 class="text-base font-bold text-slate-800 mb-3">품사별 단어 분포</h3>
+                <div id="stats-pos-bars" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 11: SETTINGS (설정 및 데이터 초기화)
+        =========================================== -->
+        <section id="view-settings" class="view-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">학습 설정</h2>
+                    <p class="text-sm text-slate-500 mt-1">플래시카드 기본 방향과 저장된 데이터를 관리합니다.</p>
+                </div>
+
+                <!-- Default Mode Setting -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm">플래시카드 기본 학습 방향</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">새로고침 후에도 선택한 방향이 유지됩니다.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="setting-btn-ko" onclick="setStudyDirection('ko-to-jp')" class="px-4 py-2 rounded-xl text-xs font-bold border transition">한 → 일 모드</button>
+                        <button id="setting-btn-jp" onclick="setStudyDirection('jp-to-ko')" class="px-4 py-2 rounded-xl text-xs font-bold border transition">일 → 한 모드</button>
+                    </div>
+                </div>
+
+                <!-- Reset Data -->
+                <div class="p-5 rounded-2xl bg-rose-50/60 border border-rose-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-bold text-rose-800 text-sm">학습 기록 및 데이터 초기화</h3>
+                        <p class="text-xs text-rose-600 mt-0.5">추가한 단어, 오답노트, 퀴즈 기록을 모두 지우고 초기 26개 단어 상태로 되돌립니다.</p>
+                    </div>
+                    <button onclick="confirmResetAllData()" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shrink-0 transition">
+                        전체 데이터 초기화
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. INITIAL DATA & CONSTANTS
+        // ==========================================
+        const STORAGE_KEY = 'nihongo_study_app_v1';
+
+        const INITIAL_WORDS = [
+            { id: 'w1', ko: '만나다', jp: 'あう', unitId: 'u1', pos: '동사' },
+            { id: 'w2', ko: '집', jp: 'いえ', unitId: 'u1', pos: '명사' },
+            { id: 'w3', ko: '책상', jp: 'つくえ', unitId: 'u1', pos: '명사' },
+            { id: 'w4', ko: '배', jp: 'ふね', unitId: 'u1', pos: '명사' },
+            { id: 'w5', ko: '어제', jp: 'きのう', unitId: 'u1', pos: '명사' },
+            { id: 'w6', ko: '지갑', jp: 'さいふ', unitId: 'u1', pos: '명사' },
+            { id: 'w7', ko: '산', jp: 'やま', unitId: 'u1', pos: '명사' },
+            { id: 'w8', ko: '방학, 휴가', jp: 'やすみ', unitId: 'u1', pos: '명사' },
+            { id: 'w9', ko: '서점', jp: 'ほんや', unitId: 'u1', pos: '명사' },
+            { id: 'w10', ko: '미용실', jp: 'びよういん', unitId: 'u1', pos: '명사' },
+            { id: 'w11', ko: '3일', jp: 'みっか', unitId: 'u1', pos: '명사' },
+            { id: 'w12', ko: '8,000', jp: 'はっせん', unitId: 'u1', pos: '명사' },
+            { id: 'w13', ko: '4개', jp: 'よっつ', unitId: 'u1', pos: '명사' },
+            { id: 'w14', ko: '산책', jp: 'さんぽ', unitId: 'u1', pos: '명사' },
+            { id: 'w15', ko: '영화', jp: 'えいが', unitId: 'u1', pos: '명사' },
+            { id: 'w16', ko: '10일', jp: 'とおか', unitId: 'u1', pos: '명사' },
+            { id: 'w17', ko: '공원', jp: 'こうえん', unitId: 'u1', pos: '명사' },
+            { id: 'w18', ko: '4일', jp: 'よっか', unitId: 'u1', pos: '명사' },
+            { id: 'w19', ko: '함께', jp: 'いっしょ', unitId: 'u1', pos: '기타 표현' },
+            { id: 'w20', ko: '표', jp: 'きっぷ', unitId: 'u1', pos: '명사' },
+            { id: 'w21', ko: '유명함', jp: 'ゆうめい', unitId: 'u1', pos: 'な형용사' },
+            { id: 'w22', ko: '아주머니', jp: 'おばさん', unitId: 'u1', pos: '명사' },
+            { id: 'w23', ko: '할머니', jp: 'おばあさん', unitId: 'u1', pos: '명사' },
+            { id: 'w24', ko: '잘 가', jp: 'じゃあね', unitId: 'u1', pos: '기타 표현' },
+            { id: 'w25', ko: '내일 또 봐', jp: 'またあした', unitId: 'u1', pos: '기타 표현' },
+            { id: 'w26', ko: '신발장', jp: 'げたばこ', unitId: 'u1', pos: '명사' }
+        ];
+
+        const INITIAL_UNITS = [
+            { id: 'u1', name: '1단원' },
+            { id: 'u2', name: '2단원' },
+            { id: 'u3', name: '3단원' },
+            { id: 'u4', name: '4단원' }
+        ];
+
+        const INITIAL_QUIZ_CATEGORIES = [
+            '일본 지리',
+            '일본 역사',
+            '일본 음식',
+            '일본 전통문화',
+            '일본 학교생활',
+            '일본 생활문화',
+            '일본 축제와 명절',
+            '직접 만든 퀴즈'
+        ];
+
+        const INITIAL_QUIZZES = [
+            {
+                id: 'q1',
+                category: '일본 지리',
+                type: 'multiple',
+                question: '일본의 수도는 어디인가요?',
+                options: ['오사카', '도쿄', '교토', '삿포로'],
+                answerIndex: 1,
+                explanation: '도쿄는 일본의 수도이자 정치, 경제, 문화의 중심지입니다.'
+            },
+            {
+                id: 'q2',
+                category: '일본 지리',
+                type: 'multiple',
+                question: '일본에서 가장 높은 산이자 유네스코 세계문화유산으로 등재된 산은 무엇인가요?',
+                options: ['아소산', '후지산', '기타다케', '하쿠산'],
+                answerIndex: 1,
+                explanation: '후지산(富士山)은 해발 3,776m로 일본에서 가장 높은 산입니다.'
+            },
+            {
+                id: 'q3',
+                category: '일본 음식',
+                type: 'ox',
+                question: '일본에서 국수(라멘, 소바 등)를 먹을 때 소리를 내며 먹는 것은 실례가 아니다.',
+                options: ['O (맞다)', 'X (틀리다)'],
+                answerIndex: 0,
+                explanation: '일본에서는 면을 후루룩 소리를 내며 먹는 것이 음식을 맛있게 먹는다는 표현으로 여겨집니다.'
+            },
+            {
+                id: 'q4',
+                category: '일본 전통문화',
+                type: 'multiple',
+                question: '여름 불꽃놀이나 축제(마쓰리) 때 주로 입는 면 소재의 간편한 전통 의상은 무엇인가요?',
+                options: ['유카타', '하카마', '후리소데', '기모노 코트'],
+                answerIndex: 0,
+                explanation: '유카타(浴衣)는 통기성이 좋은 면으로 만들어 여름철 축제나 온천에서 즐겨 입습니다.'
+            },
+            {
+                id: 'q5',
+                category: '일본 학교생활',
+                type: 'ox',
+                question: '일본의 신학기는 한국과 마찬가지로 매년 3월에 시작한다.',
+                options: ['O (맞다)', 'X (틀리다)'],
+                answerIndex: 1,
+                explanation: '일본의 신학기와 회계연도는 벚꽃이 피는 매년 4월에 시작합니다.'
+            },
+            {
+                id: 'q6',
+                category: '일본 생활문화',
+                type: 'multiple',
+                question: '일본의 현관 문화에서 집 안에 들어갈 때 신발을 벗어 두는 곳은 무엇이라고 하나요?',
+                options: ['다다미', '겐칸(현관)', '엔가와', '오시이레'],
+                answerIndex: 1,
+                explanation: '겐칸(玄関)은 바깥과 실내를 구분하는 공간으로, 여기서 실내화로 갈아신습니다.'
+            },
+            {
+                id: 'q7',
+                category: '일본 축제와 명절',
+                type: 'multiple',
+                question: '매년 7월 7일, 대나무 가지에 소원을 적은 종이(탄자쿠)를 매다는 일본의 명절은?',
+                options: ['오봉', '타나바타(칠석)', '히나마쓰리', '세쓰분'],
+                answerIndex: 1,
+                explanation: '타나바타(七夕)에는 오색 종이 탄자쿠에 소원을 적어 조릿대에 장식합니다.'
+            },
+            {
+                id: 'q8',
+                category: '일본 역사',
+                type: 'multiple',
+                question: '1868년 일본이 근대 국가로 나아가기 위해 단행한 정치·사회 개혁은 무엇인가요?',
+                options: ['메이지 유신', '다이카 개신', '오닌의 난', '에도시대 개막'],
+                answerIndex: 0,
+                explanation: '메이지 유신을 통해 서구 문물을 적극 수용하며 근대화가 이루어졌습니다.'
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let appState = {
+            words: [],
+            units: [],
+            direction: 'ko-to-jp', // 'ko-to-jp' | 'jp-to-ko'
+            // wordProgress: { [wordId]: { status: 'unseen'|'known'|'wrong', wrongCount: number, lastResult: string, inWrongNote: boolean } }
+            wordProgress: {},
+            quizCategories: [],
+            quizzes: [],
+            // quizWrongIds: array of quiz IDs missed
+            quizWrongIds: [],
+            quizStats: {
+                totalAttempted: 0,
+                totalCorrect: 0
+            }
+        };
+
+        // Current Study Session State (Runtime)
+        let studySession = {
+            filterType: 'all', // 'all' | 'unit' | 'pos' | 'wrong'
+            filterValue: 'all',
+            deck: [],
+            currentIndex: 0,
+            isFlipped: false,
+            searchQuery: ''
+        };
+
+        // Current Quiz Session State (Runtime)
+        let quizSession = {
+            category: 'ALL', // 'ALL' | categoryName | 'WRONG_ONLY'
+            deck: [],
+            currentIndex: 0,
+            score: 0,
+            answeredCount: 0,
+            isAnswered: false
+        };
+
+        // ==========================================
+        // 3. STORAGE & PERSISTENCE
+        // ==========================================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = {
+                        words: Array.isArray(parsed.words) ? parsed.words : [...INITIAL_WORDS],
+                        units: Array.isArray(parsed.units) ? parsed.units : [...INITIAL_UNITS],
+                        direction: parsed.direction || 'ko-to-jp',
+                        wordProgress: parsed.wordProgress || {},
+                        quizCategories: Array.isArray(parsed.quizCategories) ? parsed.quizCategories : [...INITIAL_QUIZ_CATEGORIES],
+                        quizzes: Array.isArray(parsed.quizzes) ? parsed.quizzes : [...INITIAL_QUIZZES],
+                        quizWrongIds: Array.isArray(parsed.quizWrongIds) ? parsed.quizWrongIds : [],
+                        quizStats: parsed.quizStats || { totalAttempted: 0, totalCorrect: 0 }
+                    };
+                } else {
+                    initDefaultState();
+                }
+            } catch (e) {
+                console.error('Failed to load state:', e);
+                initDefaultState();
+            }
+            saveState();
+        }
+
+        function initDefaultState() {
+            appState = {
+                words: JSON.parse(JSON.stringify(INITIAL_WORDS)),
+                units: JSON.parse(JSON.stringify(INITIAL_UNITS)),
+                direction: 'ko-to-jp',
+                wordProgress: {},
+                quizCategories: [...INITIAL_QUIZ_CATEGORIES],
+                quizzes: JSON.parse(JSON.stringify(INITIAL_QUIZZES)),
+                quizWrongIds: [],
+                quizStats: { totalAttempted: 0, totalCorrect: 0 }
+            };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+            updateAllBadgesAndCounts();
+        }
+
+        function getWordProgress(wordId) {
+            if (!appState.wordProgress[wordId]) {
+                appState.wordProgress[wordId] = {
+                    status: 'unseen',
+                    wrongCount: 0,
+                    lastResult: '미학습',
+                    inWrongNote: false
+                };
+            }
+            return appState.wordProgress[wordId];
+        }
+
+        // ==========================================
+        // 4. UI HELPERS (TOAST & CUSTOM MODAL)
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        function openModal({ title, message, showInput = false, defaultValue = '', confirmText = '확인', isDanger = false, onConfirm }) {
+            const overlay = document.getElementById('modal-overlay');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const inputWrap = document.getElementById('modal-input-wrap');
+            const inputEl = document.getElementById('modal-input');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            confirmBtn.textContent = confirmText;
+
+            if (isDanger) {
+                confirmBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 transition';
+            } else {
+                confirmBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition';
+            }
+
+            if (showInput) {
+                inputWrap.classList.remove('hidden');
+                inputEl.value = defaultValue;
+            } else {
+                inputWrap.classList.add('hidden');
+            }
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            if (showInput) inputEl.focus();
+
+            const close = () => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            };
+
+            cancelBtn.onclick = close;
+            confirmBtn.onclick = () => {
+                const val = inputEl.value.trim();
+                close();
+                if (onConfirm) onConfirm(val);
+            };
+        }
+
+        // ==========================================
+        // 5. NAVIGATION & SIDEBAR
+        // ==========================================
+        function navigateTo(viewName) {
+            // Hide mobile sidebar if open
+            closeMobileSidebar();
+
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+
+            // Show target section
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Update active nav styling
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-bold');
+            });
+            const activeBtn = document.querySelector(`.nav-item[data-nav="${viewName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-700', 'font-bold');
+            }
+
+            // View-specific render triggers
+            if (viewName === 'home') renderHomeView();
+            if (viewName === 'units') renderUnitsView();
+            if (viewName === 'add-word') {
+                populateUnitSelects();
+                renderWordManageList();
+            }
+            if (viewName === 'word-wrong') renderWordWrongNote();
+            if (viewName === 'quiz-play') {
+                renderQuizCategories();
+                if (quizSession.deck.length === 0) initQuizSession('ALL');
+            }
+            if (viewName === 'quiz-create') populateQuizCategorySelects();
+            if (viewName === 'quiz-ai') populateQuizCategorySelects();
+            if (viewName === 'quiz-wrong') renderQuizWrongNote();
+            if (viewName === 'stats') renderStatsView();
+            if (viewName === 'settings') renderSettingsView();
+        }
+
+        // Mobile Sidebar Controls
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarBackdrop.classList.add('hidden');
+        }
+
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.remove('-translate-x-full');
+            sidebarBackdrop.classList.remove('hidden');
+        });
+        sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+        // ==========================================
+        // 6. BADGES & COUNTS SYNCHRONIZATION
+        // ==========================================
+        function updateAllBadgesAndCounts() {
+            const words = appState.words;
+            const total = words.length;
+            const nouns = words.filter(w => w.pos === '명사').length;
+            const verbs = words.filter(w => w.pos === '동사').length;
+            const adjs = words.filter(w => w.pos === 'い형용사' || w.pos === 'な형용사').length;
+            const others = words.filter(w => w.pos === '기타 표현').length;
+
+            const knownCount = words.filter(w => getWordProgress(w.id).status === 'known').length;
+            const wrongWordsCount = words.filter(w => getWordProgress(w.id).inWrongNote).length;
+
+            // Sidebar counts
+            document.getElementById('nav-count-all').textContent = total;
+            document.getElementById('nav-count-units').textContent = appState.units.length;
+            document.getElementById('nav-count-명사').textContent = nouns;
+            document.getElementById('nav-count-동사').textContent = verbs;
+            document.getElementById('nav-count-형용사').textContent = adjs;
+            document.getElementById('nav-count-기타 표현').textContent = others;
+            document.getElementById('nav-count-wrong').textContent = wrongWordsCount;
+            document.getElementById('nav-count-quiz-wrong').textContent = appState.quizWrongIds.length;
+
+            // Home dashboard counts
+            document.getElementById('home-total-words').textContent = total;
+            document.getElementById('home-verb-adj-count').textContent = verbs + adjs;
+            document.getElementById('home-wrong-count').textContent = wrongWordsCount;
+            document.getElementById('stat-strip-total').textContent = total;
+            document.getElementById('stat-strip-known').textContent = knownCount;
+            document.getElementById('stat-strip-wrong').textContent = wrongWordsCount;
+
+            // Mode indicator badges
+            const modeText = appState.direction === 'ko-to-jp' ? '한 → 일' : '일 → 한';
+            document.getElementById('home-mode-badge').textContent = modeText;
+            document.getElementById('study-mode-pill').textContent = `${modeText} 모드`;
+        }
+
+        // ==========================================
+        // 7. HOME VIEW & UNIT MANAGEMENT
+        // ==========================================
+        function renderHomeView() {
+            updateAllBadgesAndCounts();
+            const listEl = document.getElementById('home-unit-list');
+            listEl.innerHTML = appState.units.map(unit => {
+                const count = appState.words.filter(w => w.unitId === unit.id).length;
+                const badgeClass = count > 0
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-slate-100 text-slate-400';
+                const badgeLabel = count > 0 ? `${count}개 단어` : '아직 비어 있음';
+                return `
+                    <div onclick="startStudy('unit', '${unit.id}')" class="py-3.5 px-2 flex items-center justify-between hover:bg-slate-50 rounded-xl cursor-pointer transition">
+                        <span class="font-medium text-slate-700">${unit.name}</span>
+                        <span class="text-xs font-semibold px-3 py-1 rounded-full ${badgeClass}">${badgeLabel}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderUnitsView() {
+            const grid = document.getElementById('units-grid');
+            grid.innerHTML = appState.units.map(unit => {
+                const unitWords = appState.words.filter(w => w.unitId === unit.id);
+                const known = unitWords.filter(w => getWordProgress(w.id).status === 'known').length;
+                return `
+                    <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-sm transition flex flex-col justify-between">
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">${unit.name}</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">전체 ${unitWords.length}개 · 암기 완료 ${known}개</p>
+                            </div>
+                            <button onclick="openRenameUnitModal('${unit.id}')" class="p-2 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition" title="단원 이름 수정">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                        </div>
+                        <button onclick="startStudy('unit', '${unit.id}')" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition">
+                            이 단원 학습하기
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Update POS sub-counts
+            ['명사', '동사', 'い형용사', 'な형용사', '기타 표현'].forEach(pos => {
+                const count = appState.words.filter(w => w.pos === pos).length;
+                const el = document.getElementById(`unit-pos-count-${pos}`);
+                if (el) el.textContent = `${count}개`;
+            });
+        }
+
+        function openAddUnitModal() {
+            openModal({
+                title: '새 단원 추가',
+                message: '새로 만들 단어장 단원 이름을 입력하세요 (예: 5단원, 여행 일본어).',
+                showInput: true,
+                defaultValue: `${appState.units.length + 1}단원`,
+                confirmText: '추가',
+                onConfirm: (val) => {
+                    if (!val) return showToast('단원 이름을 입력해 주세요.', 'warning');
+                    const newUnit = { id: 'u_' + Date.now(), name: val };
+                    appState.units.push(newUnit);
+                    saveState();
+                    renderHomeView();
+                    renderUnitsView();
+                    populateUnitSelects();
+                    showToast(`'${val}' 단원이 추가되었습니다.`, 'success');
+                }
+            });
+        }
+
+        function openRenameUnitModal(unitId) {
+            const unit = appState.units.find(u => u.id === unitId);
+            if (!unit) return;
+            openModal({
+                title: '단원 이름 수정',
+                message: '변경할 단원 이름을 입력하세요.',
+                showInput: true,
+                defaultValue: unit.name,
+                confirmText: '수정',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    unit.name = val;
+                    saveState();
+                    renderUnitsView();
+                    renderHomeView();
+                    showToast('단원 이름이 수정되었습니다.', 'success');
+                }
+            });
+        }
+
+        // ==========================================
+        // 8. FLASHCARD STUDY ENGINE
+        // ==========================================
+        function startStudy(filterType, filterValue) {
+            studySession.filterType = filterType;
+            studySession.filterValue = filterValue;
+            studySession.searchQuery = '';
+            document.getElementById('study-search-input').value = '';
+
+            // Highlight nav item
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('view-study').classList.remove('hidden');
+            closeMobileSidebar();
+
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-bold'));
+            const navKey = filterType === 'all' ? 'study-all' : (filterType === 'pos' ? `study-pos-${filterValue}` : 'units');
+            const activeBtn = document.querySelector(`.nav-item[data-nav="${navKey}"]`);
+            if (activeBtn) activeBtn.classList.add('bg-indigo-50', 'text-indigo-700', 'font-bold');
+
+            buildStudyDeck();
+        }
+
+        function buildStudyDeck() {
+            const { filterType, filterValue, searchQuery } = studySession;
+            let filtered = [...appState.words];
+            let title = '전체 단어장';
+
+            if (filterType === 'unit') {
+                filtered = filtered.filter(w => w.unitId === filterValue);
+                const unitObj = appState.units.find(u => u.id === filterValue);
+                title = unitObj ? `${unitObj.name} 단어장` : '단원별 단어장';
+            } else if (filterType === 'pos') {
+                if (filterValue === '형용사') {
+                    filtered = filtered.filter(w => w.pos === 'い형용사' || w.pos === 'な형용사');
+                    title = '형용사 (い·な형용사)';
+                } else if (filterValue === '동사·형용사') {
+                    filtered = filtered.filter(w => w.pos === '동사' || w.pos === 'い형용사' || w.pos === 'な형용사');
+                    title = '동사 · 형용사 집중 학습';
+                } else {
+                    filtered = filtered.filter(w => w.pos === filterValue);
+                    title = `${filterValue} 단어장`;
+                }
+            } else if (filterType === 'wrong') {
+                filtered = filtered.filter(w => getWordProgress(w.id).inWrongNote);
+                // Sort by wrongCount descending
+                filtered.sort((a, b) => getWordProgress(b.id).wrongCount - getWordProgress(a.id).wrongCount);
+                title = '오답노트 집중 학습';
+            }
+
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(w => w.ko.toLowerCase().includes(q) || w.jp.toLowerCase().includes(q));
+            }
+
+            studySession.deck = filtered;
+            studySession.currentIndex = 0;
+            studySession.isFlipped = false;
+
+            document.getElementById('study-deck-title').textContent = title;
+            updateStudyDirectionUI();
+            renderFlashcard();
+        }
+
+        function handleStudySearch() {
+            studySession.searchQuery = document.getElementById('study-search-input').value.trim();
+            buildStudyDeck();
+        }
+
+        function renderFlashcard() {
+            const stage = document.getElementById('flashcard-stage');
+            const emptyState = document.getElementById('study-empty-state');
+            const deck = studySession.deck;
+
+            // Update deck stats
+            const total = deck.length;
+            const knownInDeck = deck.filter(w => getWordProgress(w.id).status === 'known').length;
+            const wrongInDeck = deck.filter(w => getWordProgress(w.id).inWrongNote).length;
+            const studiedInDeck = deck.filter(w => getWordProgress(w.id).status !== 'unseen').length;
+
+            document.getElementById('study-total-count').textContent = total;
+            document.getElementById('study-known-count').textContent = knownInDeck;
+            document.getElementById('study-wrong-count').textContent = wrongInDeck;
+
+            const pct = total > 0 ? Math.round((studiedInDeck / total) * 100) : 0;
+            document.getElementById('study-progress-text').textContent = `${studiedInDeck} / ${total} (${pct}%)`;
+            document.getElementById('study-progress-bar').style.width = `${pct}%`;
+
+            if (total === 0) {
+                stage.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            stage.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            if (studySession.currentIndex >= total) studySession.currentIndex = 0;
+            const word = deck[studySession.currentIndex];
+            const progress = getWordProgress(word.id);
+            const unitObj = appState.units.find(u => u.id === word.unitId);
+
+            // Reset flip state visually
+            const inner = document.getElementById('flashcard-inner');
+            studySession.isFlipped = false;
+            inner.classList.remove('rotate-y-180');
+
+            // Badges
+            document.getElementById('card-front-badge').textContent = `${unitObj ? unitObj.name : '단원'} · ${word.pos}`;
+
+            const statusBadge = document.getElementById('card-status-badge');
+            if (progress.status === 'known') {
+                statusBadge.textContent = '알고 있음';
+                statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600';
+            } else if (progress.status === 'wrong') {
+                statusBadge.textContent = `오답 (${progress.wrongCount}회)`;
+                statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-600';
+            } else {
+                statusBadge.textContent = '미학습';
+                statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-400';
+            }
+
+            document.getElementById('card-wrong-counter').textContent = progress.wrongCount > 0 ? `누적 오답 ${progress.wrongCount}회` : '';
+
+            // Front vs Back based on direction ('ko-to-jp' or 'jp-to-ko')
+            const frontLabel = document.getElementById('card-front-label');
+            const frontText = document.getElementById('card-front-text');
+            const backLabel = document.getElementById('card-back-label');
+            const backText = document.getElementById('card-back-text');
+
+            if (appState.direction === 'ko-to-jp') {
+                frontLabel.textContent = '한국어 뜻';
+                frontText.textContent = word.ko;
+                frontText.className = 'text-3xl sm:text-5xl font-bold text-slate-800 break-keep leading-snug';
+
+                backLabel.textContent = '일본어 (히라가나)';
+                backText.textContent = word.jp;
+                backText.className = 'text-4xl sm:text-5xl font-bold text-indigo-950 font-jp break-keep leading-snug';
+            } else {
+                frontLabel.textContent = '일본어 (히라가나)';
+                frontText.textContent = word.jp;
+                frontText.className = 'text-4xl sm:text-5xl font-bold text-slate-800 font-jp break-keep leading-snug';
+
+                backLabel.textContent = '한국어 뜻';
+                backText.textContent = word.ko;
+                backText.className = 'text-3xl sm:text-5xl font-bold text-indigo-950 break-keep leading-snug';
+            }
+
+            document.getElementById('card-index-indicator').textContent = `${studySession.currentIndex + 1} / ${total}`;
+        }
+
+        function flipCard() {
+            const inner = document.getElementById('flashcard-inner');
+            studySession.isFlipped = !studySession.isFlipped;
+            if (studySession.isFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function markCurrentWord(isKnown) {
+            if (studySession.deck.length === 0) return;
+            const word = studySession.deck[studySession.currentIndex];
+            const progress = getWordProgress(word.id);
+
+            if (isKnown) {
+                progress.status = 'known';
+                progress.lastResult = '알고 있어요';
+                // NOTE: Per requirement, do NOT auto-remove from wrong note if it was already in wrong note!
+                showToast(`'${word.ko}' — 아는 단어로 기록됨`, 'success');
+            } else {
+                progress.status = 'wrong';
+                progress.wrongCount += 1;
+                progress.lastResult = '모르겠어요';
+                progress.inWrongNote = true;
+                showToast(`'${word.ko}' — 오답노트에 기록됨 (${progress.wrongCount}회)`, 'warning');
+            }
+
+            saveState();
+
+            // Advance to next card
+            if (studySession.currentIndex < studySession.deck.length - 1) {
+                studySession.currentIndex++;
+                renderFlashcard();
+            } else {
+                renderFlashcard();
+                showToast('현재 단어장의 마지막 카드입니다!', 'info');
+            }
+        }
+
+        function prevCard() {
+            if (studySession.deck.length === 0) return;
+            studySession.currentIndex = (studySession.currentIndex - 1 + studySession.deck.length) % studySession.deck.length;
+            renderFlashcard();
+        }
+
+        function nextCard() {
+            if (studySession.deck.length === 0) return;
+            studySession.currentIndex = (studySession.currentIndex + 1) % studySession.deck.length;
+            renderFlashcard();
+        }
+
+        function shuffleStudyDeck() {
+            if (studySession.deck.length <= 1) return;
+            for (let i = studySession.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [studySession.deck[i], studySession.deck[j]] = [studySession.deck[j], studySession.deck[i]];
+            }
+            studySession.currentIndex = 0;
+            renderFlashcard();
+            toggleThreeDotMenu(null, true);
+            showToast('카드를 무작위로 섞었습니다.', 'info');
+        }
+
+        function restartStudyDeck() {
+            studySession.currentIndex = 0;
+            renderFlashcard();
+            toggleThreeDotMenu(null, true);
+            showToast('첫 번째 카드부터 다시 시작합니다.', 'info');
+        }
+
+        // Three-dot menu & Direction switch
+        function toggleThreeDotMenu(e, forceClose = false) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('three-dot-menu');
+            if (forceClose) {
+                menu.classList.add('hidden');
+            } else {
+                menu.classList.toggle('hidden');
+            }
+        }
+
+        document.addEventListener('click', () => {
+            const menu = document.getElementById('three-dot-menu');
+            if (menu && !menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function setStudyDirection(dir) {
+            appState.direction = dir;
+            saveState();
+            updateStudyDirectionUI();
+            renderFlashcard();
+            renderSettingsView();
+            toggleThreeDotMenu(null, true);
+            showToast(dir === 'ko-to-jp' ? '한 → 일 모드로 전환되었습니다.' : '일 → 한 모드로 전환되었습니다.', 'info');
+        }
+
+        function updateStudyDirectionUI() {
+            const isKoToJp = appState.direction === 'ko-to-jp';
+            document.getElementById('check-ko-to-jp').classList.toggle('hidden', !isKoToJp);
+            document.getElementById('check-jp-to-ko').classList.toggle('hidden', isKoToJp);
+            document.getElementById('study-mode-pill').textContent = isKoToJp ? '한 → 일 모드' : '일 → 한 모드';
+        }
+
+        // ==========================================
+        // 9. ADD & MANAGE WORDS
+        // ==========================================
+        function populateUnitSelects() {
+            const select = document.getElementById('input-word-unit');
+            if (!select) return;
+            select.innerHTML = appState.units.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+        }
+
+        function handleAddWord(e) {
+            e.preventDefault();
+            const ko = document.getElementById('input-word-ko').value.trim();
+            const jp = document.getElementById('input-word-jp').value.trim();
+            const unitId = document.getElementById('input-word-unit').value;
+            const pos = document.getElementById('input-word-pos').value;
+
+            if (!ko || !jp) {
+                showToast('한국어 뜻과 일본어 단어를 모두 입력해 주세요.', 'warning');
+                return;
+            }
+
+            // Check duplicate
+            const isDup = appState.words.some(w => w.ko === ko && w.jp === jp);
+            if (isDup) {
+                showToast('이미 동일한 뜻과 일본어 단어가 등록되어 있습니다.', 'warning');
+                return;
+            }
+
+            const newWord = {
+                id: 'w_' + Date.now(),
+                ko,
+                jp,
+                unitId,
+                pos
+            };
+
+            appState.words.push(newWord);
+            saveState();
+
+            document.getElementById('input-word-ko').value = '';
+            document.getElementById('input-word-jp').value = '';
+
+            renderWordManageList();
+            showToast(`'${ko} (${jp})' 단어가 추가되었습니다!`, 'success');
+        }
+
+        function renderWordManageList() {
+            const tbody = document.getElementById('word-manage-tbody');
+            const query = (document.getElementById('manage-search-input')?.value || '').trim().toLowerCase();
+
+            const filtered = appState.words.filter(w =>
+                w.ko.toLowerCase().includes(query) || w.jp.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">검색된 단어가 없습니다.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(word => {
+                const unitOptions = appState.units.map(u =>
+                    `<option value="${u.id}" ${u.id === word.unitId ? 'selected' : ''}>${u.name}</option>`
+                ).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-3 font-medium text-slate-800">${word.ko}</td>
+                        <td class="py-3 px-3 font-jp text-indigo-700 font-medium">${word.jp}</td>
+                        <td class="py-3 px-3">
+                            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${word.pos}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                            <select onchange="moveWordUnit('${word.id}', this.value)" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs">
+                                ${unitOptions}
+                            </select>
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                            <button onclick="deleteWord('${word.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg transition" title="단어 삭제">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function moveWordUnit(wordId, newUnitId) {
+            const word = appState.words.find(w => w.id === wordId);
+            if (!word) return;
+            word.unitId = newUnitId;
+            saveState();
+            showToast('단원 이동이 완료되었습니다.', 'success');
+        }
+
+        function deleteWord(wordId) {
+            openModal({
+                title: '단어 삭제',
+                message: '이 단어를 단어장에서 삭제하시겠습니까?',
+                confirmText: '삭제',
+                isDanger: true,
+                onConfirm: () => {
+                    appState.words = appState.words.filter(w => w.id !== wordId);
+                    delete appState.wordProgress[wordId];
+                    saveState();
+                    renderWordManageList();
+                    showToast('단어가 삭제되었습니다.', 'info');
+                }
+            });
+        }
+
+        // ==========================================
+        // 10. WORD WRONG NOTE (단어 오답노트)
+        // ==========================================
+        function renderWordWrongNote() {
+            const container = document.getElementById('word-wrong-list');
+            const wrongWords = appState.words
+                .filter(w => getWordProgress(w.id).inWrongNote)
+                .sort((a, b) => getWordProgress(b.id).wrongCount - getWordProgress(a.id).wrongCount);
+
+            const studyBtn = document.getElementById('btn-study-wrong-words');
+            if (wrongWords.length === 0) {
+                studyBtn.classList.add('opacity-50', 'pointer-events-none');
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        <p class="text-slate-500 text-sm">오답노트에 등록된 단어가 없습니다. 플래시카드 학습에서 '모르겠어요'를 누르면 이곳에 모입니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            studyBtn.classList.remove('opacity-50', 'pointer-events-none');
+
+            container.innerHTML = wrongWords.map(word => {
+                const prog = getWordProgress(word.id);
+                const lastBadge = prog.lastResult === '알고 있어요'
+                    ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">최근: 알고 있어요</span>`
+                    : `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">최근: 모르겠어요</span>`;
+
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex flex-col items-center justify-center shrink-0 border border-amber-100">
+                                <span class="text-[10px] font-medium">오답</span>
+                                <span class="text-base font-bold leading-none">${prog.wrongCount}회</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-lg text-slate-800">${word.ko}</span>
+                                    <span class="font-jp font-bold text-lg text-indigo-600">${word.jp}</span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-xs text-slate-400">${word.pos}</span>
+                                    ${lastBadge}
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="removeFromWrongNote('${word.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 transition self-end sm:self-center">
+                            오답 목록에서 제외
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeFromWrongNote(wordId) {
+            const prog = getWordProgress(wordId);
+            prog.inWrongNote = false;
+            saveState();
+            renderWordWrongNote();
+            showToast('오답 목록에서 제외되었습니다.', 'info');
+        }
+
+        // ==========================================
+        // 11. JAPANESE CULTURE QUIZ SYSTEM
+        // ==========================================
+        function renderQuizCategories() {
+            const wrap = document.getElementById('quiz-category-pills');
+            const allBtnClass = quizSession.category === 'ALL'
+                ? 'bg-purple-600 text-white font-bold'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium';
+
+            let html = `<button onclick="initQuizSession('ALL')" class="px-3.5 py-1.5 rounded-full text-xs transition ${allBtnClass}">전체 (${appState.quizzes.length})</button>`;
+
+            appState.quizCategories.forEach(cat => {
+                const count = appState.quizzes.filter(q => q.category === cat).length;
+                const active = quizSession.category === cat
+                    ? 'bg-purple-600 text-white font-bold'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium';
+                html += `<button onclick="initQuizSession('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs transition ${active}">${cat} (${count})</button>`;
+            });
+
+            wrap.innerHTML = html;
+        }
+
+        function initQuizSession(category) {
+            quizSession.category = category;
+            quizSession.currentIndex = 0;
+            quizSession.score = 0;
+            quizSession.answeredCount = 0;
+            quizSession.isAnswered = false;
+
+            if (category === 'ALL') {
+                quizSession.deck = [...appState.quizzes];
+            } else if (category === 'WRONG_ONLY') {
+                quizSession.deck = appState.quizzes.filter(q => appState.quizWrongIds.includes(q.id));
+            } else {
+                quizSession.deck = appState.quizzes.filter(q => q.category === category);
+            }
+
+            renderQuizCategories();
+            renderCurrentQuizQuestion();
+        }
+
+        function resetCurrentQuizSession() {
+            initQuizSession(quizSession.category);
+            showToast('퀴즈를 처음부터 다시 시작합니다.', 'info');
+        }
+
+        function startWrongQuizMode() {
+            if (appState.quizWrongIds.length === 0) {
+                showToast('오답노트에 저장된 문화 퀴즈가 없습니다.', 'info');
+                return;
+            }
+            navigateTo('quiz-play');
+            initQuizSession('WRONG_ONLY');
+        }
+
+        function renderCurrentQuizQuestion() {
+            const playArea = document.getElementById('quiz-play-area');
+            const emptyArea = document.getElementById('quiz-empty-state');
+
+            if (quizSession.deck.length === 0) {
+                playArea.classList.add('hidden');
+                emptyArea.classList.remove('hidden');
+                return;
+            }
+
+            playArea.classList.remove('hidden');
+            emptyArea.classList.add('hidden');
+
+            const q = quizSession.deck[quizSession.currentIndex];
+            quizSession.isAnswered = false;
+
+            const catLabel = quizSession.category === 'WRONG_ONLY' ? '오답 집중 복습' : q.category;
+            document.getElementById('quiz-current-category').textContent = catLabel;
+            document.getElementById('quiz-counter').textContent = `문제 ${quizSession.currentIndex + 1} / ${quizSession.deck.length}`;
+
+            const acc = quizSession.answeredCount > 0 ? Math.round((quizSession.score / quizSession.answeredCount) * 100) : 0;
+            document.getElementById('quiz-score-text').textContent = quizSession.score;
+            document.getElementById('quiz-accuracy-text').textContent = acc;
+
+            document.getElementById('quiz-type-badge').textContent = q.type === 'ox' ? 'OX 퀴즈' : '객관식 4지선다';
+            document.getElementById('quiz-question-text').textContent = q.question;
+
+            // Hide feedback & next btn
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            // Render options
+            const labels = ['A', 'B', 'C', 'D'];
+            const optContainer = document.getElementById('quiz-options-container');
+            optContainer.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="submitQuizAnswer(${idx})" id="quiz-opt-btn-${idx}" class="w-full p-4 rounded-xl bg-white hover:bg-indigo-50/60 border border-slate-200 text-left text-sm sm:text-base font-medium text-slate-700 flex items-center gap-3 transition">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                        ${q.type === 'ox' ? (idx === 0 ? 'O' : 'X') : labels[idx]}
+                    </span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function submitQuizAnswer(selectedIdx) {
+            if (quizSession.isAnswered) return;
+            quizSession.isAnswered = true;
+
+            const q = quizSession.deck[quizSession.currentIndex];
+            const isCorrect = selectedIdx === q.answerIndex;
+
+            quizSession.answeredCount += 1;
+            appState.quizStats.totalAttempted += 1;
+
+            if (isCorrect) {
+                quizSession.score += 1;
+                appState.quizStats.totalCorrect += 1;
+                // Remove from wrong list if mastered in wrong-only review
+                appState.quizWrongIds = appState.quizWrongIds.filter(id => id !== q.id);
+            } else {
+                if (!appState.quizWrongIds.includes(q.id)) {
+                    appState.quizWrongIds.push(q.id);
+                }
+            }
+
+            saveState();
+
+            // Style buttons
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-btn-${idx}`);
+                btn.disabled = true;
+                if (idx === q.answerIndex) {
+                    btn.className = 'w-full p-4 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-left text-sm sm:text-base font-bold text-emerald-900 flex items-center gap-3';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full p-4 rounded-xl bg-rose-50 border-2 border-rose-400 text-left text-sm sm:text-base font-bold text-rose-900 flex items-center gap-3';
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            // Show feedback box
+            const fbBox = document.getElementById('quiz-feedback-box');
+            const fbTitle = document.getElementById('quiz-feedback-title');
+            const fbExp = document.getElementById('quiz-feedback-explanation');
+
+            fbBox.classList.remove('hidden');
+            if (isCorrect) {
+                fbBox.className = 'mt-6 p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900';
+                fbTitle.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> 정답입니다!';
+            } else {
+                fbBox.className = 'mt-6 p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-900';
+                fbTitle.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i> 아쉽네요, 오답입니다.';
+            }
+            fbExp.textContent = q.explanation;
+
+            // Update score display
+            const acc = Math.round((quizSession.score / quizSession.answeredCount) * 100);
+            document.getElementById('quiz-score-text').textContent = quizSession.score;
+            document.getElementById('quiz-accuracy-text').textContent = acc;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.innerHTML = quizSession.currentIndex < quizSession.deck.length - 1
+                ? '다음 문제 <i class="fa-solid fa-arrow-right ml-1"></i>'
+                : '결과 완료 (처음으로) <i class="fa-solid fa-rotate-right ml-1"></i>';
+        }
+
+        function nextQuizQuestion() {
+            if (quizSession.currentIndex < quizSession.deck.length - 1) {
+                quizSession.currentIndex += 1;
+                renderCurrentQuizQuestion();
+            } else {
+                showToast(`퀴즈 완료! 최종 점수: ${quizSession.score} / ${quizSession.deck.length}`, 'success');
+                quizSession.currentIndex = 0;
+                quizSession.score = 0;
+                quizSession.answeredCount = 0;
+                renderCurrentQuizQuestion();
+            }
+        }
+
+        function openAddQuizCategoryModal() {
+            openModal({
+                title: '새 문화 퀴즈 카테고리 추가',
+                message: '추가할 퀴즈 카테고리 이름을 입력하세요 (예: 일본 애니메이션, 일본 예절).',
+                showInput: true,
+                confirmText: '추가',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    if (!appState.quizCategories.includes(val)) {
+                        appState.quizCategories.push(val);
+                        saveState();
+                        renderQuizCategories();
+                        populateQuizCategorySelects();
+                        showToast(`'${val}' 카테고리가 추가되었습니다.`, 'success');
+                    }
+                }
+            });
+        }
+
+        // Create Quiz Form Logic
+        function populateQuizCategorySelects() {
+            const opts = appState.quizCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+            const s1 = document.getElementById('create-quiz-category');
+            const s2 = document.getElementById('ai-quiz-category');
+            if (s1) s1.innerHTML = opts;
+            if (s2) s2.innerHTML = opts;
+        }
+
+        function toggleQuizTypeInputs() {
+            const type = document.getElementById('create-quiz-type').value;
+            document.getElementById('create-multiple-options').classList.toggle('hidden', type === 'ox');
+            document.getElementById('create-ox-options').classList.toggle('hidden', type !== 'ox');
+        }
+
+        function handleCreateQuiz(e) {
+            e.preventDefault();
+            const category = document.getElementById('create-quiz-category').value;
+            const type = document.getElementById('create-quiz-type').value;
+            const question = document.getElementById('create-quiz-question').value.trim();
+            const explanation = document.getElementById('create-quiz-explanation').value.trim();
+
+            if (!question || !explanation) {
+                showToast('문제와 해설을 모두 입력해 주세요.', 'warning');
+                return;
+            }
+
+            let options = [];
+            let answerIndex = 0;
+
+            if (type === 'multiple') {
+                const o0 = document.getElementById('create-opt-0').value.trim();
+                const o1 = document.getElementById('create-opt-1').value.trim();
+                const o2 = document.getElementById('create-opt-2').value.trim();
+                const o3 = document.getElementById('create-opt-3').value.trim();
+                if (!o0 || !o1 || !o2 || !o3) {
+                    showToast('객관식 보기 A, B, C, D를 모두 입력해 주세요.', 'warning');
+                    return;
+                }
+                options = [o0, o1, o2, o3];
+                answerIndex = parseInt(document.getElementById('create-multiple-answer').value, 10);
+            } else {
+                options = ['O (맞다)', 'X (틀리다)'];
+                answerIndex = parseInt(document.getElementById('create-ox-answer').value, 10);
+            }
+
+            const newQuiz = {
+                id: 'q_' + Date.now(),
+                category,
+                type,
+                question,
+                options,
+                answerIndex,
+                explanation
+            };
+
+            appState.quizzes.unshift(newQuiz);
+            saveState();
+
+            document.getElementById('create-quiz-form').reset();
+            toggleQuizTypeInputs();
+            showToast('새로운 문화 퀴즈가 저장되었습니다!', 'success');
+        }
+
+        // Quiz Wrong Note
+        function renderQuizWrongNote() {
+            const container = document.getElementById('quiz-wrong-list');
+            const wrongQuizzes = appState.quizzes.filter(q => appState.quizWrongIds.includes(q.id));
+
+            if (wrongQuizzes.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        <p class="text-slate-500 text-sm">틀린 문화 퀴즈가 없습니다. 훌륭합니다!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = wrongQuizzes.map(q => `
+                <div class="p-5 rounded-2xl border border-slate-200 bg-white space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700">${q.category}</span>
+                        <button onclick="removeQuizFromWrong('${q.id}')" class="text-xs text-slate-400 hover:text-rose-600">오답에서 삭제</button>
+                    </div>
+                    <h4 class="font-bold text-slate-800">${q.question}</h4>
+                    <div class="text-sm text-emerald-700 font-semibold">정답: ${q.options[q.answerIndex]}</div>
+                    <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">${q.explanation}</p>
+                </div>
+            `).join('');
+        }
+
+        function removeQuizFromWrong(quizId) {
+            appState.quizWrongIds = appState.quizWrongIds.filter(id => id !== quizId);
+            saveState();
+            renderQuizWrongNote();
+            showToast('오답노트에서 삭제되었습니다.', 'info');
+        }
+
+        // ==========================================
+        // 12. AI QUIZ GENERATOR (GEMINI API)
+        // ==========================================
+        function fillAiTopic(topicText) {
+            document.getElementById('ai-topic-input').value = topicText;
+        }
+
+        async function generateQuizzesWithAI() {
+            const topic = document.getElementById('ai-topic-input').value.trim();
+            const category = document.getElementById('ai-quiz-category').value;
+            const quizType = document.getElementById('ai-quiz-type').value;
+
+            if (!topic) {
+                showToast('퀴즈를 생성할 주제나 내용을 입력해 주세요.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('ai-generate-btn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> AI가 문제를 생성하는 중...';
+
+            const typeInstruction = quizType === 'ox'
+                ? '모든 문제는 OX 퀴즈로 만들고 options는 ["O (맞다)", "X (틀리다)"]로 구성하세요.'
+                : (quizType === 'multiple'
+                    ? '모든 문제는 4지선다 객관식으로 만들고 options 배열에 4개의 보기를 넣으세요.'
+                    : '객관식(4지선다)과 OX 퀴즈를 적절히 섞어서 3문제를 만드세요.');
+
+            const prompt = `주제: "${topic}"
+위 일본 문화 주제에 대해 한국어로 된 학습용 퀴즈 3문제를 JSON 배열로 생성해 주세요.
+${typeInstruction}
+각 항목은 다음 필드를 포함해야 합니다:
+- type: "multiple" 또는 "ox"
+- question: 질문 문장
+- options: 보기 문자열 배열 (객관식은 4개, OX는 ["O (맞다)", "X (틀리다)"])
+- answerIndex: 정답의 0부터 시작하는 인덱스 정수
+- explanation: 정답에 대한 유익하고 간단한 한국어 해설`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                type: { type: "STRING" },
+                                question: { type: "STRING" },
+                                options: { type: "ARRAY", items: { type: "STRING" } },
+                                answerIndex: { type: "INTEGER" },
+                                explanation: { type: "STRING" }
+                            },
+                            required: ["type", "question", "options", "answerIndex", "explanation"]
+                        }
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                let response = null;
+                let delay = 1000;
+                for (let attempt = 0; attempt < 4; attempt++) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) break;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+
+                if (!response || !response.ok) {
+                    throw new Error('API request failed');
+                }
+
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error('Empty AI response');
+
+                const generatedList = JSON.parse(jsonText);
+                const previewWrap = document.getElementById('ai-preview-list');
+                previewWrap.innerHTML = '';
+
+                generatedList.forEach((item, i) => {
+                    const newQuiz = {
+                        id: 'q_ai_' + Date.now() + '_' + i,
+                        category,
+                        type: item.type === 'ox' ? 'ox' : 'multiple',
+                        question: item.question,
+                        options: item.options,
+                        answerIndex: item.answerIndex,
+                        explanation: item.explanation
+                    };
+                    appState.quizzes.unshift(newQuiz);
+
+                    previewWrap.innerHTML += `
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <div class="text-xs font-bold text-fuchsia-600">${newQuiz.type === 'ox' ? 'OX 퀴즈' : '객관식'} · ${category}</div>
+                            <div class="font-bold text-slate-800 text-sm">${newQuiz.question}</div>
+                            <div class="text-xs text-emerald-700 font-semibold">정답: ${newQuiz.options[newQuiz.answerIndex]}</div>
+                            <div class="text-xs text-slate-500">${newQuiz.explanation}</div>
+                        </div>
+                    `;
+                });
+
+                saveState();
+                document.getElementById('ai-generated-result').classList.remove('hidden');
+                showToast(`AI가 ${generatedList.length}개의 문화 퀴즈를 생성했습니다!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('AI 퀴즈 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        // ==========================================
+        // 13. STATS & SETTINGS VIEWS
+        // ==========================================
+        function renderStatsView() {
+            const total = appState.words.length;
+            const known = appState.words.filter(w => getWordProgress(w.id).status === 'known').length;
+            const wrong = appState.words.filter(w => getWordProgress(w.id).inWrongNote).length;
+            const quizAcc = appState.quizStats.totalAttempted > 0
+                ? Math.round((appState.quizStats.totalCorrect / appState.quizStats.totalAttempted) * 100)
+                : 0;
+
+            document.getElementById('stats-total-words').textContent = total;
+            document.getElementById('stats-known-words').textContent = known;
+            document.getElementById('stats-wrong-words').textContent = wrong;
+            document.getElementById('stats-quiz-rate').textContent = `${quizAcc}%`;
+
+            const posList = ['명사', '동사', 'い형용사', 'な형용사', '기타 표현'];
+            const barsContainer = document.getElementById('stats-pos-bars');
+            barsContainer.innerHTML = posList.map(pos => {
+                const count = appState.words.filter(w => w.pos === pos).length;
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                            <span>${pos}</span>
+                            <span>${count}개 (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-500 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSettingsView() {
+            const isKo = appState.direction === 'ko-to-jp';
+            const btnKo = document.getElementById('setting-btn-ko');
+            const btnJp = document.getElementById('setting-btn-jp');
+
+            btnKo.className = isKo
+                ? 'px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white border border-indigo-600'
+                : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200';
+
+            btnJp.className = !isKo
+                ? 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-600'
+                : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200';
+        }
+
+        function confirmResetAllData() {
+            openModal({
+                title: '전체 데이터 초기화 확인',
+                message: '정말로 모든 학습 기록, 오답노트, 직접 추가한 단어와 퀴즈를 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.',
+                confirmText: '모두 초기화',
+                isDanger: true,
+                onConfirm: () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    initDefaultState();
+                    saveState();
+                    navigateTo('home');
+                    showToast('모든 데이터가 초기 상태로 복원되었습니다.', 'info');
+                }
+            });
+        }
+
+        // ==========================================
+        // 14. INITIALIZE APP ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            navigateTo('home');
+        });
+    </script>
+</body>
+</html>
