@@ -26,6 +26,8 @@
       --warning-light: #fffbeb;
       --purple: #8b5cf6;
       --purple-light: #f5f3ff;
+      --rose: #f43f5e;
+      --rose-light: #fff1f2;
       --danger: #ef4444;
       --danger-light: #fef2f2;
       
@@ -49,7 +51,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       background: var(--card-bg);
       border-radius: 24px;
       box-shadow: var(--shadow-lg);
@@ -103,10 +105,11 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
     .btn-purple { background: var(--purple); color: #fff; }
+    .btn-rose { background: var(--rose); color: #fff; }
     .btn-outline { background: transparent; border-color: var(--border-color); }
     .btn-icon { padding: 8px; border-radius: 50%; }
 
-    /* Navigation Bar */
+    /* Nav Bar */
     .nav-bar {
       display: flex;
       background: #f8fafc;
@@ -147,9 +150,9 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
-    @media (max-width: 540px) {
+    @media (max-width: 600px) {
       .dash-grid { grid-template-columns: 1fr; }
     }
     .dash-card {
@@ -175,6 +178,8 @@
     .card-yellow p { color: #d97706; }
     .card-purple { background: #f3e8ff; color: #6b21a8; }
     .card-purple p { color: #9333ea; }
+    .card-rose { background: #ffe4e6; color: #9f1239; }
+    .card-rose p { color: #e11d48; }
 
     .section-title {
       font-size: 1.05rem;
@@ -186,11 +191,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .unit-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .unit-list { display: flex; flex-direction: column; gap: 8px; }
     .unit-item {
       display: flex;
       justify-content: space-between;
@@ -214,6 +215,7 @@
     .badge-green { background: #dcfce7; color: #15803d; }
     .badge-gray { background: #f1f5f9; color: #64748b; }
     .badge-primary { background: var(--primary-light); color: var(--primary); }
+    .badge-purple { background: var(--purple-light); color: var(--purple); }
 
     /* Flashcard */
     .learning-header {
@@ -331,12 +333,7 @@
       gap: 14px;
       margin-bottom: 16px;
     }
-    .action-grid .btn {
-      padding: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      border-radius: 14px;
-    }
+    .action-grid .btn { padding: 14px; font-size: 1rem; font-weight: 700; border-radius: 14px; }
 
     /* Dropdown */
     .dropdown-menu {
@@ -384,16 +381,11 @@
       outline: none;
       transition: border-color 0.2s;
     }
-    .form-control:focus, .form-select:focus, textarea:focus {
-      border-color: var(--primary);
-    }
+    .form-control:focus, .form-select:focus, textarea:focus { border-color: var(--primary); }
     textarea { resize: vertical; }
 
     /* Tables */
-    .table-responsive {
-      overflow-x: auto;
-      margin-top: 12px;
-    }
+    .table-responsive { overflow-x: auto; margin-top: 12px; }
     .custom-table {
       width: 100%;
       border-collapse: collapse;
@@ -405,19 +397,10 @@
       border-bottom: 1px solid var(--border-color);
       vertical-align: middle;
     }
-    .custom-table th {
-      background: #f8fafc;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
+    .custom-table th { background: #f8fafc; font-weight: 600; color: var(--text-muted); }
 
-    /* Filter Pills */
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
+    /* Filter Pills & Type Selectors */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .pill {
       padding: 6px 14px;
       border-radius: 20px;
@@ -429,9 +412,31 @@
       border: 1px solid transparent;
       transition: all 0.15s ease;
     }
-    .pill.active {
-      background: var(--primary);
-      color: #fff;
+    .pill.active { background: var(--primary); color: #fff; }
+
+    .type-switcher {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .type-btn {
+      padding: 12px;
+      border: 2px solid var(--border-color);
+      background: #fff;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      color: var(--text-muted);
+    }
+    .type-btn:hover { background: #f8fafc; }
+    .type-btn.active {
+      border-color: var(--purple);
+      background: var(--purple-light);
+      color: var(--purple);
     }
 
     /* Modals */
@@ -470,15 +475,10 @@
       background: #ffffff;
       border: 1px solid var(--border-color);
       border-radius: 16px;
-      padding: 20px;
+      padding: 22px;
       margin-bottom: 16px;
     }
-    .quiz-options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 16px;
-    }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
     .quiz-opt-btn {
       padding: 12px 16px;
       text-align: left;
@@ -494,18 +494,60 @@
     .quiz-opt-btn.correct { background: #dcfce7; border-color: #10b981; color: #15803d; font-weight: 700; }
     .quiz-opt-btn.wrong { background: #fef2f2; border-color: #ef4444; color: #b91c1c; font-weight: 700; }
     
-    .subjective-input-group {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-    }
+    .subjective-input-group { display: flex; gap: 8px; margin-top: 16px; }
     .explanation-box {
       margin-top: 16px;
-      padding: 12px;
+      padding: 12px 16px;
       border-radius: 10px;
       background: #f8fafc;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       border-left: 4px solid var(--primary);
+    }
+
+    /* Stroke Order (획순) Component */
+    .stroke-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f8fafc;
+      border: 2px dashed var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .stroke-char-big {
+      font-size: 5rem;
+      font-weight: 700;
+      font-family: 'Zen Maru Gothic', sans-serif;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stroke-clues {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .stroke-clue-item {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .stroke-clue-label {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      border-radius: 6px;
+      margin-right: 8px;
     }
   </style>
 </head>
@@ -548,6 +590,9 @@
       <div class="nav-item" data-target="flashcard" onclick="startLearning('all')">
         <i data-lucide="book-open"></i> 단어 학습
       </div>
+      <div class="nav-item" data-target="stroke-quiz" onclick="navigateTo('stroke-quiz')">
+        <i data-lucide="pen-tool"></i> 히라가나 획순
+      </div>
       <div class="nav-item" data-target="add-word" onclick="navigateTo('add-word')">
         <i data-lucide="plus-circle"></i> 단어 추가
       </div>
@@ -571,14 +616,21 @@
             <i data-lucide="book"></i>
             <div>
               <h3>단어 학습</h3>
-              <p>단원·품사별 암기</p>
+              <p>히라가나 · 가타카나 암기</p>
             </div>
           </div>
           <div class="dash-card card-green" onclick="startLearning('verb_adj')">
             <i data-lucide="languages"></i>
             <div>
               <h3>동사·형용사</h3>
-              <p>품사별 복습</p>
+              <p>품사별 집중 복습</p>
+            </div>
+          </div>
+          <div class="dash-card card-rose" onclick="navigateTo('stroke-quiz')">
+            <i data-lucide="pen-tool"></i>
+            <div>
+              <h3>히라가나 획순 퀴즈</h3>
+              <p>46음도 획순 주관식 풀기</p>
             </div>
           </div>
           <div class="dash-card card-yellow" onclick="startLearning('favorite')">
@@ -588,11 +640,11 @@
               <p>별표 표시한 중요 단어</p>
             </div>
           </div>
-          <div class="dash-card card-purple" onclick="navigateTo('culture-quiz')">
+          <div class="dash-card card-purple" onclick="navigateTo('culture-quiz')" style="grid-column: span 2;">
             <i data-lucide="landmark"></i>
             <div>
-              <h3>일본 문화 퀴즈</h3>
-              <p>객관식 / 빈칸 주관식 테스트</p>
+              <h3>일본 문화 퀴즈 센터</h3>
+              <p>단답형 주관식 / 4지선다 객관식 선택 집중 학습</p>
             </div>
           </div>
         </div>
@@ -607,7 +659,7 @@
         <div class="unit-list" id="unitListContainer"></div>
       </section>
 
-      <!-- 2. Word Full List View (Alphabetical Sort & Favorites) -->
+      <!-- 2. Word Full List View -->
       <section id="view-word-list" class="view-section">
         <div class="section-title">
           <span>단어 목록 (한국어 가나다순)</span>
@@ -625,7 +677,7 @@
         <div class="filter-pills" id="wordListUnitPills"></div>
 
         <div class="form-group" style="margin-bottom: 12px;">
-          <input type="text" class="form-control" id="wordListSearchInput" placeholder="단어 검색 (한국어, 일본어, 품사)..." oninput="renderWordFullListTable()">
+          <input type="text" class="form-control" id="wordListSearchInput" placeholder="단어 검색 (한국어, 일본어 가나, 품사)..." oninput="renderWordFullListTable()">
         </div>
 
         <div class="table-responsive">
@@ -634,7 +686,7 @@
               <tr>
                 <th style="width: 8%; text-align: center;">즐겨찾기</th>
                 <th style="width: 27%;">한국어 뜻</th>
-                <th style="width: 25%;">일본어(히라가나)</th>
+                <th style="width: 25%;">일본어(가나)</th>
                 <th style="width: 15%;">품사</th>
                 <th style="width: 25%; text-align: center;">관리</th>
               </tr>
@@ -658,7 +710,7 @@
           <div class="progress-bar" id="studyProgressBar"></div>
         </div>
 
-        <!-- 3D Card with Favorite Star -->
+        <!-- 3D Card -->
         <div class="flashcard-wrapper">
           <button class="card-fav-btn" id="flashcardFavBtn" onclick="toggleCurrentCardFavorite(event)">★</button>
           <div class="flashcard" id="mainFlashcard" onclick="flipCard()">
@@ -696,13 +748,51 @@
         </div>
       </section>
 
-      <!-- 4. Add Words View (AI Order-Agnostic Parser) -->
+      <!-- 4. Hiragana Stroke Order Quiz View (46음도 전수 획순 퀴즈) -->
+      <section id="view-stroke-quiz" class="view-section">
+        <div class="section-title">
+          <span>히라가나 46음도 획순 퀴즈</span>
+          <span id="strokeQuizProgressBadge" class="badge badge-purple">진행 중</span>
+        </div>
+        <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:14px;">
+          각 획에 부여된 <strong>ㄱ, ㄴ, ㄷ, ㄹ</strong> 기호를 확인하고, 올바른 쓰는 순서(예: <strong>ㄱㄴㄷ</strong>)를 입력하세요.
+        </p>
+
+        <div class="quiz-card" style="padding: 24px;">
+          <div class="stroke-box">
+            <div class="stroke-char-big" id="strokeCharDisplay">あ</div>
+            <div style="font-size: 0.88rem; color: var(--text-muted);" id="strokeRomajiDisplay">발음: a [총 3획]</div>
+            
+            <div class="stroke-clues" id="strokeCluesList">
+              <!-- Clues injected here -->
+            </div>
+          </div>
+
+          <div class="subjective-input-group">
+            <input type="text" id="strokeAnswerInput" class="form-control" placeholder="획순 입력 (예: ㄱㄴㄷ)" style="font-size:1.05rem; letter-spacing:2px; text-transform:uppercase;">
+            <button class="btn btn-rose" onclick="submitStrokeAnswer()">
+              <i data-lucide="check"></i> 정답 확인
+            </button>
+          </div>
+
+          <div class="explanation-box" id="strokeExplanationBox" style="display:none;"></div>
+          
+          <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items:center;">
+            <button class="btn btn-outline" onclick="shuffleStrokeQuizzes()">
+              <i data-lucide="shuffle"></i> 글자 섞기
+            </button>
+            <button class="btn btn-primary" id="strokeNextBtn" style="display:none;" onclick="loadNextStrokeQuiz()">다음 글자</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Add Words View (Hiragana + Katakana + AI Agnostic) -->
       <section id="view-add-word" class="view-section">
         <div class="section-title">
-          <span>스마트 단어 일괄 추가 (어순 무관 AI 분석 & 동음이의어 보존)</span>
+          <span>스마트 단어 일괄 추가 (가타카나/히라가나 전면 지원)</span>
         </div>
         <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
-          `한국어 발음` 또는 `발음 한국어` 등 <strong>어순에 관계없이 자유롭게 입력</strong>하세요. AI가 자동으로 언어를 감지하여 알맞은 필드와 품사로 등록합니다.
+          히라가나뿐만 아니라 <strong>가타카나(커피, 빵, 아이스크림 등)</strong>도 입력 가능합니다. 어순과 관계없이 자유롭게 입력하세요.
         </p>
 
         <div class="form-group">
@@ -712,16 +802,16 @@
 
         <div class="form-group">
           <label>단어 리스트 일괄 입력</label>
-          <textarea id="aiBatchInput" rows="6" placeholder="어순에 관계없이 자유롭게 입력하세요!
-고양이 네코
+          <textarea id="aiBatchInput" rows="6" placeholder="예시)
+커피 コーヒー
 타베루 먹다
-맛있다 오이시이
+아이스크림 アイスクリーム
 키레이나 예쁜
-스미마센 죄송합니다"></textarea>
+고양이 ねこ"></textarea>
         </div>
 
         <button class="btn btn-primary" style="width: 100%; margin-bottom: 20px;" onclick="processAIBatchWords()">
-          <i data-lucide="sparkles"></i> AI로 어순 분석 및 일괄 등록
+          <i data-lucide="sparkles"></i> AI로 어순 및 가나 자동 판별 등록
         </button>
 
         <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
@@ -730,11 +820,11 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div class="form-group">
             <label>한국어 뜻</label>
-            <input type="text" id="manualKo" class="form-control" placeholder="예: 바다">
+            <input type="text" id="manualKo" class="form-control" placeholder="예: 커피">
           </div>
           <div class="form-group">
-            <label>일본어 (히라가나)</label>
-            <input type="text" id="manualJa" class="form-control" placeholder="예: うみ">
+            <label>일본어 (히라가나/가타카나)</label>
+            <input type="text" id="manualJa" class="form-control" placeholder="예: コーヒー 또는 こーひー">
           </div>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -758,7 +848,7 @@
         </button>
       </section>
 
-      <!-- 5. Word Wrong Notes View -->
+      <!-- 6. Word Wrong Notes View -->
       <section id="view-word-wrong" class="view-section">
         <div class="section-title">
           <span>단어 오답노트</span>
@@ -783,8 +873,25 @@
         </div>
       </section>
 
-      <!-- 6. Culture Quiz View (Multiple Choice & Subjective Support) -->
+      <!-- 7. Culture Quiz View (Interactive Focused Learning Modes) -->
       <section id="view-culture-quiz" class="view-section">
+        <!-- Main Quiz Type Switcher (집중 학습 모드 선택) -->
+        <div class="type-switcher">
+          <div class="type-btn active" data-qtype="all" onclick="setFocusedQuizType('all')">
+            <i data-lucide="layout-grid" style="width:16px;vertical-align:middle;"></i> 전체 모음
+          </div>
+          <div class="type-btn" data-qtype="subjective" onclick="setFocusedQuizType('subjective')">
+            <i data-lucide="edit" style="width:16px;vertical-align:middle;"></i> ✍️ 빈칸 주관식 집중
+          </div>
+          <div class="type-btn" data-qtype="choice" onclick="setFocusedQuizType('choice')">
+            <i data-lucide="check-square" style="width:16px;vertical-align:middle;"></i> 🔢 4지선다 객관식 집중
+          </div>
+          <div class="type-btn" data-qtype="ox" onclick="setFocusedQuizType('ox')">
+            <i data-lucide="help-circle" style="width:16px;vertical-align:middle;"></i> ⭕❌ OX 퀴즈
+          </div>
+        </div>
+
+        <!-- Category Pills -->
         <div class="filter-pills" id="quizCategoryPills"></div>
 
         <div id="quizPlayArea">
@@ -792,13 +899,12 @@
             <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
               <div>
                 <span class="badge badge-primary" id="quizCatBadge">일본 지리</span>
-                <span class="badge badge-gray" id="quizTypeBadge">객관식</span>
+                <span class="badge badge-purple" id="quizTypeBadge">객관식</span>
               </div>
               <span id="quizScoreBadge" style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">진행 중</span>
             </div>
-            <h3 id="quizQuestionText" style="font-size: 1.1rem; margin-bottom: 12px; line-height: 1.5;">문제가 표시됩니다.</h3>
+            <h3 id="quizQuestionText" style="font-size: 1.15rem; margin-bottom: 12px; line-height: 1.5;">문제가 표시됩니다.</h3>
             
-            <!-- Dynamic Choice / Input Container -->
             <div class="quiz-options" id="quizOptionsContainer"></div>
             
             <div class="explanation-box" id="quizExplanationBox" style="display:none;"></div>
@@ -808,11 +914,11 @@
           </div>
 
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-purple" onclick="openAIQuizGenModal()">
+              <i data-lucide="sparkles"></i> AI 퀴즈 자동 생성 (주관식+객관식 동시 생성)
+            </button>
             <button class="btn btn-outline" onclick="openCreateQuizModal()">
               <i data-lucide="plus"></i> 퀴즈 직접 만들기
-            </button>
-            <button class="btn btn-purple" onclick="openAIQuizGenModal()">
-              <i data-lucide="sparkles"></i> AI 퀴즈 맞춤 생성
             </button>
             <button class="btn btn-warning" onclick="startWrongQuizSession()">
               <i data-lucide="file-x"></i> 오답 퀴즈만 풀기
@@ -821,7 +927,7 @@
         </div>
       </section>
 
-      <!-- 7. Statistics View -->
+      <!-- 8. Statistics View -->
       <section id="view-stats" class="view-section">
         <div class="section-title"><span>학습 종합 통계</span></div>
         <div class="dash-grid">
@@ -845,14 +951,14 @@
 
         <div class="section-title"><span>단어 검색 및 단원 이동 관리</span></div>
         <div class="form-group">
-          <input type="text" class="form-control" id="searchWordInput" placeholder="단어 검색 (한국어, 히라가나)..." oninput="renderWordManagementTable()">
+          <input type="text" class="form-control" id="searchWordInput" placeholder="단어 검색 (한국어, 히라가나, 가타카나)..." oninput="renderWordManagementTable()">
         </div>
         <div class="table-responsive">
           <table class="custom-table">
             <thead>
               <tr>
                 <th>한국어</th>
-                <th>일본어</th>
+                <th>일본어(가나)</th>
                 <th>품사</th>
                 <th>단원</th>
                 <th>단원 이동</th>
@@ -879,7 +985,7 @@
             <thead>
               <tr>
                 <th>한국어 뜻</th>
-                <th>일본어 (히라가나)</th>
+                <th>일본어 (가나)</th>
                 <th>품사</th>
                 <th>AI 검증 및 교정 내용</th>
               </tr>
@@ -907,7 +1013,7 @@
         <input type="text" id="editWordKo" class="form-control">
       </div>
       <div class="form-group">
-        <label>일본어 (히라가나)</label>
+        <label>일본어 (히라가나/가타카나)</label>
         <input type="text" id="editWordJa" class="form-control">
       </div>
       <div class="form-group">
@@ -931,7 +1037,7 @@
     </div>
   </div>
 
-  <!-- Modal: Create Quiz Directly (Choice / Subjective / OX) -->
+  <!-- Modal: Create Quiz Directly -->
   <div class="modal-backdrop" id="customQuizModal">
     <div class="modal-content">
       <h3 style="margin-bottom: 12px;">새 문화 퀴즈 직접 만들기</h3>
@@ -961,7 +1067,7 @@
       </div>
       <div class="form-group">
         <label>해설</label>
-        <textarea id="newQuizExp" rows="2" placeholder="일본은 홋카이도, 혼슈, 시코쿠, 규슈 4개의 주요 섬으로 구성되어 있습니다."></textarea>
+        <textarea id="newQuizExp" rows="2" placeholder="해설을 입력하세요."></textarea>
       </div>
       <div style="display:flex; justify-content: flex-end; gap: 8px;">
         <button class="btn btn-outline" onclick="closeModal('customQuizModal')">취소</button>
@@ -970,27 +1076,25 @@
     </div>
   </div>
 
-  <!-- Modal: AI Quiz Generator (With Type Selector) -->
+  <!-- Modal: AI Dual Quiz Generator (One-Click Multi-Type Generator) -->
   <div class="modal-backdrop" id="aiQuizModal">
     <div class="modal-content">
-      <h3 style="margin-bottom: 12px;"><i data-lucide="sparkles" style="width:18px;vertical-align:middle;color:var(--purple);"></i> AI 퀴즈 맞춤형 자동 생성</h3>
+      <h3 style="margin-bottom: 12px;"><i data-lucide="sparkles" style="width:18px;vertical-align:middle;color:var(--purple);"></i> AI 퀴즈 전방위 동시 자동 생성</h3>
       <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">
-        문장이나 문화 개념을 입력하고 원하는 문제 유형을 선택하면 AI가 맞춤형 문제를 구성합니다.
+        개념 또는 문장을 입력하면 AI가 <strong>[빈칸 주관식]</strong>과 <strong>[4지선다 객관식]</strong> 문제를 모두 한 번에 생성하여 등록합니다!
       </p>
       <div class="form-group">
-        <label>학습 문장 또는 개념 입력</label>
-        <textarea id="aiTopicInput" rows="3" class="form-control" placeholder="예시: 일본은 크게 4개의 섬으로 이루어져 있다. 또는 일본의 온천 에티켓"></textarea>
-      </div>
-      <div class="form-group">
-        <label>생성할 문제 유형</label>
-        <select class="form-select" id="aiQuizTypeSelect">
-          <option value="subjective">빈칸 주관식 단답형 (핵심 키워드 괄호 퀴즈)</option>
-          <option value="choice">객관식 (4지선다)</option>
-        </select>
+        <label>학습 문장 또는 문화 개념 입력</label>
+        <textarea id="aiTopicInput" rows="3" class="form-control" placeholder="예시)
+- 일본은 크게 4개의 섬으로 이루어져 있다.
+- 일본의 전통 여름 축제 의상은 유카타이다.
+- 일본의 수도는 도쿄이며 인구와 경제의 중심이다."></textarea>
       </div>
       <div style="display:flex; justify-content: flex-end; gap: 8px;">
         <button class="btn btn-outline" onclick="closeModal('aiQuizModal')">취소</button>
-        <button class="btn btn-purple" onclick="executeAIQuizGeneration()">AI 문제 생성 및 등록</button>
+        <button class="btn btn-purple" onclick="executeAIDualQuizGeneration()">
+          <i data-lucide="sparkles"></i> 주관식+객관식 일괄 생성 및 등록
+        </button>
       </div>
     </div>
   </div>
@@ -998,7 +1102,7 @@
   <!-- JavaScript Application Logic -->
   <script>
     /* ==========================================================================
-       1. INITIAL DATA & CONSTANTS
+       1. INITIAL DATA & HIRAGANA 46 STROKE ORDER DATABASE
        ========================================================================== */
     const DEFAULT_WORDS = [
       { id: 'w1', ko: '만나다', ja: 'あう', pos: '동사', unit: '1단원', known: false, favorite: false, wrongCount: 0 },
@@ -1030,6 +1134,56 @@
     ];
 
     const DEFAULT_UNITS = ['1단원', '2단원', '3단원'];
+
+    // Comprehensive 46 Hiragana Stroke-Order Dataset
+    const HIRAGANA_46_STROKES = [
+      { char: 'あ', romaji: 'a', strokes: ['상단 가로획', '중앙을 관통하는 세로 굽은 획', '우측에서 돌아 나오는 큰 타원 곡선획'] },
+      { char: 'い', romaji: 'i', strokes: ['왼쪽 아래로 삐치는 곡선획', '오른쪽 짧은 세로 내림획'] },
+      { char: 'う', romaji: 'u', strokes: ['상단 짧은 점/가로획', '아래로 크게 굽어지는 큰 곡선획'] },
+      { char: 'え', romaji: 'e', strokes: ['상단 짧은 점/가로획', '지그재그로 내려와 꼬리를 끄는 일체형 곡선획'] },
+      { char: 'お', romaji: 'o', strokes: ['상단 짧은 가로획', '중앙 세로로 내려와 둥글게 감아올리는 큰 곡선획', '우측 상단 삐침 점획'] },
+      { char: 'か', romaji: 'ka', strokes: ['왼쪽 꺾어 삐치는 중심획', '우측 상단 삐침 점획', '중앙을 비스듬히 가르는 세로획'] },
+      { char: 'き', romaji: 'ki', strokes: ['상단 가로획', '중단 가로획', '비스듬한 세로 내림획', '하단 둥근 받침 곡선획'] },
+      { char: 'く', romaji: 'ku', strokes: ['꺾여 내려오는 단일 꺾임획'] },
+      { char: 'け', romaji: 'ke', strokes: ['왼쪽 세로 삐침획', '중앙 짧은 가로획', '우측 세로 굽은 내림획'] },
+      { char: 'こ', romaji: 'ko', strokes: ['상단 가로획', '하단 가로 곡선 받침획'] },
+      { char: 'さ', romaji: 'sa', strokes: ['상단 가로획', '비스듬한 세로 삐침획', '하단 둥근 곡선 받침획'] },
+      { char: 'し', romaji: 'shi', strokes: ['아래로 굽어 올라가는 단일 곡선획'] },
+      { char: 'す', romaji: 'su', strokes: ['상단 가로획', '세로로 내려오다 고리를 짓고 삐치는 획'] },
+      { char: 'せ', romaji: 'se', strokes: ['상단 가로획', '오른쪽 꺾여 내리는 세로획', '왼쪽에서 내려와 받치는 세로 곡선획'] },
+      { char: 'そ', romaji: 'so', strokes: ['상단 지그재그 후 하단으로 이어지는 단일 굽은획'] },
+      { char: 'た', romaji: 'ta', strokes: ['상단 가로획', '비스듬한 세로 내림획', '우측 상단 짧은 가로획', '우측 하단 짧은 곡선획'] },
+      { char: 'ち', romaji: 'chi', strokes: ['상단 가로획', '비스듬한 세로획', '오른쪽으로 둥글게 돌아가는 반원 곡선획'] },
+      { char: 'つ', romaji: 'tsu', strokes: ['오른쪽으로 크게 둥글게 돌아나가는 단일 곡선획'] },
+      { char: 'て', romaji: 'te', strokes: ['상단 가로로 가다 둥글게 굽어 내려오는 단일 곡선획'] },
+      { char: 'と', romaji: 'to', strokes: ['상단 짧은 세로 내림획', '둥글게 감싸 내려오는 큰 곡선 받침획'] },
+      { char: 'な', romaji: 'na', strokes: ['상단 가로획', '비스듬한 세로획', '우측 상단 점획', '하단 꼬리를 감는 매듭획'] },
+      { char: 'に', romaji: 'ni', strokes: ['왼쪽 세로 삐침획', '우측 상단 짧은 가로획', '우측 하단 짧은 가로 곡선획'] },
+      { char: 'ぬ', romaji: 'nu', strokes: ['왼쪽에서 우하향하는 비스듬한 획', '우상향에서 내려와 둥글게 감고 끝에 작은 고리를 짓는 획'] },
+      { char: 'ね', romaji: 'ne', strokes: ['왼쪽 수직 세로획', '지그재그 후 둥글게 감아 끝에 작은 고리를 짓는 우측 획'] },
+      { char: 'の', romaji: 'no', strokes: ['중앙에서 둥글게 한 번에 감아 돌아나가는 단일 곡선획'] },
+      { char: 'は', romaji: 'ha', strokes: ['왼쪽 세로 삐침획', '중앙 짧은 가로획', '세로로 내려오다 고리를 감아 맺는 획'] },
+      { char: 'ひ', romaji: 'hi', strokes: ['가로로 가다 아래로 둥글게 팠다가 올라와 내리는 단일 획'] },
+      { char: 'ふ', romaji: 'fu', strokes: ['상단 점/내림획', '중앙 둥근 삐침획', '왼쪽 곁점획', '오른쪽 곁점획'] },
+      { char: 'へ', romaji: 'he', strokes: ['올라갔다 꺾여 내려오는 산 모양 단일 획'] },
+      { char: 'ほ', romaji: 'ho', strokes: ['왼쪽 수직 세로획', '상단 가로획', '하단 가로획', '세로로 내려와 둥근 고리를 맺는 획'] },
+      { char: 'ま', romaji: 'ma', strokes: ['상단 가로획', '하단 가로획', '수직으로 관통해 내려오다 둥글게 매듭짓는 획'] },
+      { char: 'み', romaji: 'mi', strokes: ['내려와 고리를 짓고 오른쪽으로 뻗는 획', '우측에서 비스듬히 가르는 세로 삐침획'] },
+      { char: 'む', romaji: 'mu', strokes: ['상단 가로획', '세로로 내려와 고리를 틀고 솟구치는 획', '우측 상단 삐침 점획'] },
+      { char: 'め', romaji: 'me', strokes: ['비스듬한 세로 삐침획', '위에서 내려와 크게 둥글게 교차하는 곡선획'] },
+      { char: 'も', romaji: 'mo', strokes: ['중앙 낚싯바늘 형태의 세로 곡선획', '상단 가로획', '하단 가로획'] },
+      { char: 'や', romaji: 'ya', strokes: ['왼쪽 곡선 삐침 본체획', '상단 짧은 빗금 점획', '우측 세로 삐침획'] },
+      { char: 'ゆ', romaji: 'yu', strokes: ['내려와 크게 둥근 루프를 만드는 첫 번째 획', '중앙을 세로로 가르는 삐침획'] },
+      { char: 'よ', romaji: 'yo', strokes: ['상단 짧은 가로획', '세로로 내려와 왼쪽으로 둥글게 매듭짓는 획'] },
+      { char: 'ら', romaji: 'ra', strokes: ['상단 짧은 점/가로획', '하단 둥글게 내려오는 반원형 곡선획'] },
+      { char: 'り', romaji: 'ri', strokes: ['왼쪽 짧은 세로 삐침획', '오른쪽 길게 뻗어 내리는 곡선 세로획'] },
+      { char: 'る', romaji: 'ru', strokes: ['가로로 가다 지그재그 후 둥글게 감아 끝에 작은 고리를 짓는 단일 획'] },
+      { char: 'れ', romaji: 're', strokes: ['왼쪽 수직 세로획', '지그재그 후 오른쪽 바깥으로 삐쳐 올리는 곡선획'] },
+      { char: 'ろ', romaji: 'ro', strokes: ['가로로 가다 지그재그 후 둥글게 굴려 빼는 단일 곡선획 (고리 없음)'] },
+      { char: 'わ', romaji: 'wa', strokes: ['왼쪽 수직 세로획', '지그재그 후 오른쪽으로 둥글게 부풀어 오르는 곡선획'] },
+      { char: 'を', romaji: 'wo', strokes: ['상단 가로획', '비스듬히 내려오는 세로획', '하단 둥글게 받쳐 감싸는 곡선 C자형 획'] },
+      { char: 'ん', romaji: 'n', strokes: ['비스듬히 내려갔다 솟구쳐 파도치듯 내려가는 단일 곡선획'] }
+    ];
 
     const DEFAULT_QUIZZES = [
       {
@@ -1081,13 +1235,12 @@
     ];
 
     /* ==========================================================================
-       2. DEDUPLICATION (STRICT BOTH JA AND KO MATCH) & STATE MANAGEMENT
+       2. STATE MANAGEMENT & DEDUPLICATION
        ========================================================================== */
     function deduplicateWords(wordList) {
       const seen = new Set();
       const uniqueList = [];
       for (const w of wordList) {
-        // Both Japanese AND Korean must match to be considered a duplicate
         const key = `${w.ja.trim()}:::${w.ko.trim()}`;
         if (!seen.has(key)) {
           seen.add(key);
@@ -1107,10 +1260,18 @@
     let currentCardIndex = 0;
     let isFlipped = false;
 
+    // Culture Quiz Filter States
+    let focusedQuizType = 'all'; // 'all', 'subjective', 'choice', 'ox'
+    let currentQuizCat = '전체';
     let activeQuizList = [];
     let currentQuizIndex = 0;
-    let currentQuizCat = '전체';
     let totalSolvedQuizzes = parseInt(localStorage.getItem('nihongo_quiz_solved') || '0');
+
+    // Stroke Order Quiz State
+    let strokeDeck = [...HIRAGANA_46_STROKES];
+    let currentStrokeIndex = 0;
+    let currentStrokeShuffledClues = [];
+    let currentStrokeCorrectOrder = '';
 
     let currentWordListUnit = '전체';
     let pendingAIVerifiedWords = [];
@@ -1138,6 +1299,7 @@
 
       if (targetView === 'home') renderDashboardUnits();
       if (targetView === 'word-list') initWordListView();
+      if (targetView === 'stroke-quiz') initStrokeQuiz();
       if (targetView === 'add-word') renderUnitDropdowns();
       if (targetView === 'word-wrong') renderWrongWordsTable();
       if (targetView === 'culture-quiz') initCultureQuizView();
@@ -1239,7 +1401,7 @@
     }
 
     /* ==========================================================================
-       5. WORD FULL LIST VIEW (KOREAN ALPHABETICAL SORT & FAVORITES)
+       5. WORD LIST VIEW (ALPHABETICAL SORT & FAVORITES)
        ========================================================================== */
     function initWordListView() {
       renderWordListUnitPills();
@@ -1291,7 +1453,6 @@
         );
       }
 
-      // Feature 1: Sort by Korean Alphabetical Order (가나다순 정렬)
       list.sort((a, b) => a.ko.localeCompare(b.ko, 'ko-KR'));
 
       if (list.length === 0) {
@@ -1470,7 +1631,6 @@
 
       document.getElementById('currentModeBadge').textContent = studyMode === 'ko_ja' ? '한 → 일 모드' : '일 → 한 모드';
 
-      // Update Favorite Star in card
       const favBtn = document.getElementById('flashcardFavBtn');
       if (item.favorite) favBtn.classList.add('active');
       else favBtn.classList.remove('active');
@@ -1536,21 +1696,115 @@
     }
 
     /* ==========================================================================
-       7. AI ORDER-AGNOSTIC VOCABULARY PARSER & SENSING ENGINE (어순 무관 AI)
+       7. HIRAGANA 46 STROKE ORDER QUIZ ENGINE (신규 추가: 획순 퀴즈)
        ========================================================================== */
-    const KOREAN_TO_HIRAGANA_DICT = {
+    function initStrokeQuiz() {
+      if (strokeDeck.length === 0) strokeDeck = [...HIRAGANA_46_STROKES];
+      currentStrokeIndex = 0;
+      displayCurrentStrokeQuiz();
+    }
+
+    function displayCurrentStrokeQuiz() {
+      const q = strokeDeck[currentStrokeIndex];
+      document.getElementById('strokeQuizProgressBadge').textContent = `${currentStrokeIndex + 1} / ${strokeDeck.length}`;
+      document.getElementById('strokeCharDisplay').textContent = q.char;
+      document.getElementById('strokeRomajiDisplay').textContent = `발음: [${q.romaji}] · 총 ${q.strokes.length}획`;
+
+      // Labels: ㄱ, ㄴ, ㄷ, ㄹ, ㅁ
+      const labels = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ'];
+      
+      // Shuffle strokes and map correct order
+      const indexedStrokes = q.strokes.map((desc, origIdx) => ({ desc, origIdx }));
+      for (let i = indexedStrokes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedStrokes[i], indexedStrokes[j]] = [indexedStrokes[j], indexedStrokes[i]];
+      }
+
+      currentStrokeShuffledClues = indexedStrokes.map((item, newIdx) => ({
+        label: labels[newIdx],
+        desc: item.desc,
+        origIdx: item.origIdx
+      }));
+
+      // Calculate correct label sequence (e.g., 'ㄱㄷㄴ')
+      const sortedByOriginal = [...currentStrokeShuffledClues].sort((a, b) => a.origIdx - b.origIdx);
+      currentStrokeCorrectOrder = sortedByOriginal.map(s => s.label).join('');
+
+      // Render clues
+      const cluesContainer = document.getElementById('strokeCluesList');
+      cluesContainer.innerHTML = '';
+      currentStrokeShuffledClues.forEach(clue => {
+        const div = document.createElement('div');
+        div.className = 'stroke-clue-item';
+        div.innerHTML = `<span class="stroke-clue-label">${clue.label}</span> ${clue.desc}`;
+        cluesContainer.appendChild(div);
+      });
+
+      const ansInput = document.getElementById('strokeAnswerInput');
+      ansInput.value = '';
+      ansInput.disabled = false;
+      document.getElementById('strokeExplanationBox').style.display = 'none';
+      document.getElementById('strokeNextBtn').style.display = 'none';
+    }
+
+    function submitStrokeAnswer() {
+      const input = document.getElementById('strokeAnswerInput');
+      const val = input.value.trim().toUpperCase().replace(/[\s,]/g, '');
+
+      if (!val) {
+        alert('획순 기호를 입력하세요 (예: ㄱㄴㄷ)');
+        return;
+      }
+
+      const isCorrect = val === currentStrokeCorrectOrder;
+      input.disabled = true;
+
+      const expBox = document.getElementById('strokeExplanationBox');
+      expBox.style.display = 'block';
+      expBox.innerHTML = `
+        <strong>${isCorrect ? '✅ 완벽한 획순입니다!' : '❌ 틀렸습니다.'}</strong><br>
+        올바른 쓰는 순서: <strong style="color:var(--primary);">${currentStrokeCorrectOrder}</strong><br>
+        <span style="font-size:0.83rem;color:var(--text-muted);">글자 '${strokeDeck[currentStrokeIndex].char}'는 총 ${strokeDeck[currentStrokeIndex].strokes.length}획으로 작성됩니다.</span>
+      `;
+
+      document.getElementById('strokeNextBtn').style.display = 'inline-flex';
+    }
+
+    function loadNextStrokeQuiz() {
+      currentStrokeIndex++;
+      if (currentStrokeIndex >= strokeDeck.length) {
+        alert('🎉 46음도 모든 히라가나 획순 학습을 완료했습니다!');
+        currentStrokeIndex = 0;
+      }
+      displayCurrentStrokeQuiz();
+    }
+
+    function shuffleStrokeQuizzes() {
+      for (let i = strokeDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [strokeDeck[i], strokeDeck[j]] = [strokeDeck[j], strokeDeck[i]];
+      }
+      currentStrokeIndex = 0;
+      displayCurrentStrokeQuiz();
+    }
+
+    /* ==========================================================================
+       8. SMART AI PARSER (HIRAGANA + KATAKANA + ORDER-AGNOSTIC)
+       ========================================================================== */
+    const KOREAN_TO_GANA_DICT = {
       '네코': 'ねこ', '이누': 'いぬ', '타베루': 'たべる', '노무': 'のむ', '이쿠': 'いく', '쿠루': 'くる',
       '미루': 'みる', '키쿠': 'きく', '하나스': 'はなす', '요무': 'よむ', '카쿠': 'かく', '카우': 'かう',
       '오이시이': 'おいしい', '오이시': 'おいしい', '타카이': 'たかい', '야스이': 'やすい', '아츠이': 'あつい',
       '사무이': 'さむい', '키레이나': 'きれいな', '키레이': 'きれいな', '유우메이나': 'ゆうめいな',
       '스즈시이': 'すずしい', '시즈카나': 'しずかな', '토모다치': 'ともだち', '센세': 'せんせい', '센세이': 'せんせい',
       '각코': 'がっこう', '갓코': 'がっこう', '스미마센': 'すみません', '아리가토': 'ありがとう', '아리가토우': 'ありがとう',
-      '곰방와': 'こんばんは', '곤니치와': 'こんにちは', '오하이오': 'おはよう'
+      '코히': 'コーヒー', '아이스크리무': 'アイスクリーム', '바나나': 'バナナ', '빵': 'パン', '테레비': 'テレビ',
+      '노토': 'ノート', '라디오': 'ラジオ', '호테루': 'ホテル', '카메라': 'カメラ'
     };
 
-    function convertHangulPronunciationToHiragana(text) {
+    function convertHangulPronunciationToGana(text) {
       const clean = text.trim();
-      if (KOREAN_TO_HIRAGANA_DICT[clean]) return KOREAN_TO_HIRAGANA_DICT[clean];
+      if (KOREAN_TO_GANA_DICT[clean]) return KOREAN_TO_GANA_DICT[clean];
 
       const phoneticMap = {
         '가': 'が', '나': 'な', '다': 'だ', '라': 'ら', '마': 'ま', '바': 'ば', '사': 'さ', '아': 'あ', '자': 'ざ', '차': 'ちゃ', '카': 'か', '타': 'た', '파': 'ぱ', '하': 'は',
@@ -1584,32 +1838,32 @@
       return '명사';
     }
 
-    // AI Order Recognition Logic: detects which token is Japanese/pronunciation and which is Korean meaning
+    // Handles both Hiragana & Katakana Unicode Ranges
+    function isGanaString(str) {
+      return /^[\u3040-\u309F\u30A0-\u30FF\u31F0-\u31FF\u30FC\s]+$/.test(str);
+    }
+
     function analyzeTokensSmartly(tokens) {
       let t1 = tokens[0].trim();
       let t2 = tokens.slice(1).join(' ').trim();
 
-      const isHiragana1 = /^[\u3040-\u309F\s]+$/.test(t1);
-      const isHiragana2 = /^[\u3040-\u309F\s]+$/.test(t2);
+      const isGana1 = isGanaString(t1);
+      const isGana2 = isGanaString(t2);
 
-      // Case A: One of them is already pure Hiragana
-      if (isHiragana1) return { ja: t1, ko: t2 };
-      if (isHiragana2) return { ja: t2, ko: t1 };
+      if (isGana1) return { ja: t1, ko: t2 };
+      if (isGana2) return { ja: t2, ko: t1 };
 
-      // Case B: Transliteration Dictionary match
-      if (KOREAN_TO_HIRAGANA_DICT[t1]) return { ja: KOREAN_TO_HIRAGANA_DICT[t1], ko: t2 };
-      if (KOREAN_TO_HIRAGANA_DICT[t2]) return { ja: KOREAN_TO_HIRAGANA_DICT[t2], ko: t1 };
+      if (KOREAN_TO_GANA_DICT[t1]) return { ja: KOREAN_TO_GANA_DICT[t1], ko: t2 };
+      if (KOREAN_TO_GANA_DICT[t2]) return { ja: KOREAN_TO_GANA_DICT[t2], ko: t1 };
 
-      // Case C: Heuristic analysis (Verb/Adj endings in Korean like '다', '하다' or common noun cues)
       if (t1.endsWith('다') || t1.endsWith('하다') || t1.endsWith('운')) {
-        return { ja: convertHangulPronunciationToHiragana(t2), ko: t1 };
+        return { ja: convertHangulPronunciationToGana(t2), ko: t1 };
       }
       if (t2.endsWith('다') || t2.endsWith('하다') || t2.endsWith('운')) {
-        return { ja: convertHangulPronunciationToHiragana(t1), ko: t2 };
+        return { ja: convertHangulPronunciationToGana(t1), ko: t2 };
       }
 
-      // Default: t1 as pronunciation, t2 as meaning
-      return { ja: convertHangulPronunciationToHiragana(t1), ko: t2 };
+      return { ja: convertHangulPronunciationToGana(t1), ko: t2 };
     }
 
     function processAIBatchWords() {
@@ -1636,7 +1890,6 @@
           const koMeaning = parsed.ko;
           const pos = inferPartOfSpeech(jaConverted, koMeaning);
 
-          // Strictly deduplicate ONLY when both Japanese AND Korean match
           const exists = words.some(w => w.ja.trim() === jaConverted.trim() && w.ko.trim() === koMeaning.trim());
           if (!exists) {
             words.push({
@@ -1659,10 +1912,10 @@
       if (addedCount > 0) {
         saveState();
         document.getElementById('aiBatchInput').value = '';
-        alert(`✨ AI 순서분석 완료: ${addedCount}개 등록 완료` + (skippedCount > 0 ? ` (완전 일치 중복 ${skippedCount}개 단어는 최초 단어 유지를 위해 제외)` : ''));
+        alert(`✨ 가나/단어 분석 완료: ${addedCount}개 등록 완료` + (skippedCount > 0 ? ` (중복 ${skippedCount}개 단어 제외)` : ''));
         navigateTo('word-list');
       } else {
-        alert('입력된 모든 단어가 이미 기존에 등록되어 있어 최초 입력된 단어만 유지되었습니다.');
+        alert('입력된 모든 단어가 이미 등록되어 있어 최초 입력된 단어만 유지되었습니다.');
       }
     }
 
@@ -1699,7 +1952,7 @@
     }
 
     /* ==========================================================================
-       8. AI BATCH INSPECTION & VALIDATION
+       9. AI BATCH INSPECTION & VALIDATION
        ========================================================================== */
     const AI_KNOWN_CORRECTIONS = {
       'せんせ': 'せんせい', 'がこ': 'がっこう', 'がっこ': 'がっこう', 'おばさん': 'おばさん', 'おばあさん': 'おばあさん',
@@ -1731,7 +1984,7 @@
         let notes = [];
 
         if (AI_KNOWN_CORRECTIONS[w.ja] && AI_KNOWN_CORRECTIONS[w.ja] !== w.ja) {
-          notes.push(`히라가나 표기 교정 (${w.ja} $\\rightarrow$ ${AI_KNOWN_CORRECTIONS[w.ja]})`);
+          notes.push(`가나 표기 교정 (${w.ja} $\\rightarrow$ ${AI_KNOWN_CORRECTIONS[w.ja]})`);
           correctedJa = AI_KNOWN_CORRECTIONS[w.ja];
         }
 
@@ -1793,7 +2046,7 @@
     }
 
     /* ==========================================================================
-       9. WORD WRONG NOTE MANAGEMENT
+       10. WORD WRONG NOTE MANAGEMENT
        ========================================================================== */
     function renderWrongWordsTable() {
       const tbody = document.getElementById('wrongWordsTableBody');
@@ -1848,11 +2101,20 @@
     }
 
     /* ==========================================================================
-       10. JAPANESE CULTURE QUIZ ENGINE (CHOICE & SUBJECTIVE WITH AI GENERATOR)
+       11. JAPANESE CULTURE QUIZ (FOCUS TYPE ENGINE & DUAL AI GENERATOR)
        ========================================================================== */
     function initCultureQuizView() {
       renderQuizCategoryPills();
-      filterQuizCategory(currentQuizCat);
+      filterQuizDataset();
+    }
+
+    function setFocusedQuizType(type) {
+      focusedQuizType = type;
+      document.querySelectorAll('.type-btn').forEach(btn => {
+        if (btn.dataset.qtype === type) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+      filterQuizDataset();
     }
 
     function renderQuizCategoryPills() {
@@ -1862,25 +2124,34 @@
         const pill = document.createElement('div');
         pill.className = `pill ${cat === currentQuizCat ? 'active' : ''}`;
         pill.textContent = cat;
-        pill.onclick = () => filterQuizCategory(cat);
+        pill.onclick = () => {
+          currentQuizCat = cat;
+          renderQuizCategoryPills();
+          filterQuizDataset();
+        };
         container.appendChild(pill);
       });
     }
 
-    function filterQuizCategory(cat) {
-      currentQuizCat = cat;
-      renderQuizCategoryPills();
-      if (cat === '전체') {
-        activeQuizList = [...quizzes];
-      } else {
-        activeQuizList = quizzes.filter(q => q.category === cat);
+    function filterQuizDataset() {
+      let list = quizzes;
+
+      // Filter by Category
+      if (currentQuizCat !== '전체') {
+        list = list.filter(q => q.category === currentQuizCat);
       }
+
+      // Filter by Focused Question Type
+      if (focusedQuizType !== 'all') {
+        list = list.filter(q => q.type === focusedQuizType);
+      }
+
+      activeQuizList = [...list];
       currentQuizIndex = 0;
       displayCurrentQuiz();
     }
 
     function displayCurrentQuiz() {
-      const cardEl = document.getElementById('activeQuizCard');
       const expBox = document.getElementById('quizExplanationBox');
       const nextBtn = document.getElementById('quizNextBtn');
       const optionsContainer = document.getElementById('quizOptionsContainer');
@@ -1891,24 +2162,23 @@
 
       if (activeQuizList.length === 0) {
         document.getElementById('quizCatBadge').textContent = currentQuizCat;
-        document.getElementById('quizTypeBadge').textContent = '-';
+        document.getElementById('quizTypeBadge').textContent = focusedQuizType.toUpperCase();
         document.getElementById('quizScoreBadge').textContent = '';
-        document.getElementById('quizQuestionText').textContent = '해당 분류에 등록된 퀴즈가 없습니다.';
+        document.getElementById('quizQuestionText').textContent = '해당 조건에 일치하는 퀴즈가 없습니다. AI 퀴즈를 생성해 보세요!';
         return;
       }
 
       const q = activeQuizList[currentQuizIndex];
       document.getElementById('quizCatBadge').textContent = q.category;
-      document.getElementById('quizTypeBadge').textContent = q.type === 'subjective' ? '빈칸 주관식' : (q.type === 'ox' ? 'OX 퀴즈' : '객관식');
+      document.getElementById('quizTypeBadge').textContent = q.type === 'subjective' ? '✍️ 빈칸 주관식' : (q.type === 'ox' ? '⭕❌ OX 퀴즈' : '🔢 4지선다');
       document.getElementById('quizScoreBadge').textContent = `${currentQuizIndex + 1} / ${activeQuizList.length}`;
       document.getElementById('quizQuestionText').textContent = q.question;
 
-      // Render Subjective or Choice
       if (q.type === 'subjective') {
         const wrap = document.createElement('div');
         wrap.className = 'subjective-input-group';
         wrap.innerHTML = `
-          <input type="text" id="subjectiveAnswerInput" class="form-control" placeholder="빈칸에 들어갈 정답을 입력하세요">
+          <input type="text" id="subjectiveAnswerInput" class="form-control" placeholder="빈칸에 들어갈 정답을 입력하세요" onkeydown="if(event.key==='Enter') submitSubjectiveAnswer()">
           <button class="btn btn-primary" onclick="submitSubjectiveAnswer()">제출</button>
         `;
         optionsContainer.appendChild(wrap);
@@ -1978,7 +2248,7 @@
     function loadNextQuiz() {
       currentQuizIndex++;
       if (currentQuizIndex >= activeQuizList.length) {
-        alert('🎉 모든 퀴즈를 완료했습니다!');
+        alert('🎉 현재 모드의 모든 퀴즈를 완료했습니다!');
         currentQuizIndex = 0;
       }
       displayCurrentQuiz();
@@ -2053,101 +2323,130 @@
       saveState();
       closeModal('customQuizModal');
       alert('퀴즈가 성공적으로 등록되었습니다.');
-      filterQuizCategory(category);
+      filterQuizDataset();
     }
 
     function openAIQuizGenModal() { openModal('aiQuizModal'); }
 
-    // Feature 5: AI Adaptive Quiz Generator (Subjective / Choice dynamically transformed)
-    function executeAIQuizGeneration() {
-      const text = document.getElementById('aiTopicInput').value.trim();
-      const type = document.getElementById('aiQuizTypeSelect').value;
-
-      if (!text) {
-        alert('문장이나 개념을 입력해 주세요.');
+    // AI Dual Generator: Generates both Subjective & Multiple-Choice from one single concept text!
+    function executeAIDualQuizGeneration() {
+      const rawInput = document.getElementById('aiTopicInput').value.trim();
+      if (!rawInput) {
+        alert('문장이나 문화 개념을 입력해 주세요.');
         return;
       }
 
-      let newQuiz;
+      const lines = rawInput.split('\n').map(l => l.replace(/^[-*•]\s*/, '').trim()).filter(Boolean);
+      let count = 0;
 
-      if (type === 'subjective') {
-        // AI Blank Extractor Rule
-        if (text.includes('4') || text.includes('4개') || text.includes('네개')) {
-          newQuiz = {
+      lines.forEach(text => {
+        let subjectiveQ, choiceQ;
+
+        // Smart Adaptive Pattern Extraction
+        if (text.includes('4') || text.includes('4개')) {
+          subjectiveQ = {
+            id: 'q_sub_' + Date.now() + Math.random(),
             type: 'subjective',
             category: '일본 지리',
             question: text.replace(/4개|4|네 개/, '[ ___ ]개'),
             options: [],
             answer: '4',
-            explanation: `${text} (주요 4대 섬: 홋카이도, 혼슈, 시코쿠, 규슈)`
+            explanation: `원문: ${text} (홋카이도, 혼슈, 시코쿠, 규슈 4대 주요 섬)`,
+            wrongCount: 0
+          };
+          choiceQ = {
+            id: 'q_cho_' + Date.now() + Math.random(),
+            type: 'choice',
+            category: '일본 지리',
+            question: text.replace(/4개|4|네 개/, '[ ___ ]개'),
+            options: ['1개', '2개', '3개', '4개'],
+            answer: '4개',
+            explanation: `원문: ${text}`,
+            wrongCount: 0
           };
         } else if (text.includes('도쿄')) {
-          newQuiz = {
+          subjectiveQ = {
+            id: 'q_sub_' + Date.now() + Math.random(),
             type: 'subjective',
             category: '일본 지리',
             question: text.replace('도쿄', '[ ___ ]'),
             options: [],
             answer: '도쿄',
-            explanation: `${text}`
+            explanation: `원문: ${text}`,
+            wrongCount: 0
+          };
+          choiceQ = {
+            id: 'q_cho_' + Date.now() + Math.random(),
+            type: 'choice',
+            category: '일본 지리',
+            question: text.replace('도쿄', '[ ___ ]'),
+            options: ['도쿄', '오사카', '교토', '나고야'],
+            answer: '도쿄',
+            explanation: `원문: ${text}`,
+            wrongCount: 0
           };
         } else if (text.includes('유카타')) {
-          newQuiz = {
+          subjectiveQ = {
+            id: 'q_sub_' + Date.now() + Math.random(),
             type: 'subjective',
             category: '일본 전통문화',
             question: text.replace('유카타', '[ ___ ]'),
             options: [],
             answer: '유카타',
-            explanation: `${text}`
+            explanation: `원문: ${text}`,
+            wrongCount: 0
+          };
+          choiceQ = {
+            id: 'q_cho_' + Date.now() + Math.random(),
+            type: 'choice',
+            category: '일본 전통문화',
+            question: text.replace('유카타', '[ ___ ]'),
+            options: ['유카타', '하카마', '기모노', '진베이'],
+            answer: '유카타',
+            explanation: `원문: ${text}`,
+            wrongCount: 0
           };
         } else {
-          // General Keyword Blanking
+          // General Extraction
           const wordsArr = text.split(' ');
           const targetWord = wordsArr.length > 2 ? wordsArr[wordsArr.length - 2] : wordsArr[0];
-          newQuiz = {
+          const cleanAns = targetWord.replace(/[.,]/g, '');
+
+          subjectiveQ = {
+            id: 'q_sub_' + Date.now() + Math.random(),
             type: 'subjective',
             category: '직접 만든 퀴즈',
             question: text.replace(targetWord, '[ ___ ]'),
             options: [],
-            answer: targetWord.replace(/[.,]/g, ''),
-            explanation: `원문 내용: ${text}`
+            answer: cleanAns,
+            explanation: `원문: ${text}`,
+            wrongCount: 0
           };
-        }
-      } else {
-        // Choice 4-Option Generator Rule
-        if (text.includes('4') || text.includes('4개')) {
-          newQuiz = {
-            type: 'choice',
-            category: '일본 지리',
-            question: text.replace(/4개|4/, '[ ___ ]개'),
-            options: ['1개', '2개', '3개', '4개'],
-            answer: '4개',
-            explanation: `${text}`
-          };
-        } else {
-          newQuiz = {
+          choiceQ = {
+            id: 'q_cho_' + Date.now() + Math.random(),
             type: 'choice',
             category: '직접 만든 퀴즈',
-            question: `[AI 퀴즈] 다음 중 "${text}" 에 관한 설명으로 올바른 것은?`,
-            options: [text, '위 내용과 반대되는 잘못된 설명', '관련 없는 다른 문화 내용', '시대에 맞지 않는 사실'],
+            question: `[AI 퀴즈] 다음 설명 중 옳은 내용은?`,
+            options: [text, '위 내용과 반대되는 설명', '관련 없는 문화 사실', '역사적으로 잘못된 정보'],
             answer: text,
-            explanation: `정답 해설: "${text}" 이 올바른 사실입니다.`
+            explanation: `정답: "${text}"`,
+            wrongCount: 0
           };
         }
-      }
 
-      newQuiz.id = 'q_ai_' + Date.now();
-      newQuiz.wrongCount = 0;
-      quizzes.push(newQuiz);
+        quizzes.push(subjectiveQ, choiceQ);
+        count += 2;
+      });
+
       saveState();
-
       closeModal('aiQuizModal');
       document.getElementById('aiTopicInput').value = '';
-      alert(`🤖 AI가 [${type === 'subjective' ? '빈칸 주관식' : '객관식'}] 문제를 성공적으로 생성하여 등록했습니다!`);
-      filterQuizCategory(newQuiz.category);
+      alert(`🤖 AI가 ${count}개의 퀴즈(주관식 & 객관식 세트)를 동시에 생성하여 등록했습니다!`);
+      filterQuizDataset();
     }
 
     /* ==========================================================================
-       11. STATS & WORD REASSIGNMENT
+       12. STATS & REASSIGNMENT
        ========================================================================== */
     function renderStatsView() {
       document.getElementById('statTotalWords').textContent = `${words.length}개`;
@@ -2185,7 +2484,7 @@
 
         tr.innerHTML = `
           <td><strong>${escapeHtml(w.ko)}</strong></td>
-          <td>${escapeHtml(w.ja)}</td>
+          <td style="font-family:'Zen Maru Gothic', sans-serif;">${escapeHtml(w.ja)}</td>
           <td><span class="badge badge-primary">${escapeHtml(w.pos)}</span></td>
           <td>${escapeHtml(w.unit)}</td>
           <td>
@@ -2208,7 +2507,7 @@
     }
 
     /* ==========================================================================
-       12. INITIALIZATION
+       13. APPLICATION INITIALIZATION
        ========================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
       saveState();
