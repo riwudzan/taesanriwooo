@@ -82,7 +82,7 @@
     .logo-box p { font-size: 0.8rem; color: var(--text-muted); }
     .nav-actions { display: flex; align-items: center; gap: 8px; position: relative; }
 
-    /* Account Sync Badge in Header */
+    /* Account Sync Badge */
     .user-badge {
       display: flex;
       align-items: center;
@@ -125,7 +125,7 @@
     .btn-outline { background: transparent; border-color: var(--border-color); }
     .btn-icon { padding: 8px; border-radius: 50%; }
 
-    /* Nav Bar */
+    /* Navigation Bar */
     .nav-bar {
       display: flex;
       background: #f8fafc;
@@ -161,7 +161,7 @@
     .view-section.active { display: block; animation: fadeIn 0.25s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Dashboard */
+    /* Dashboard Widgets */
     .dash-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -570,14 +570,13 @@
 <body>
 
   <div class="app-container">
-    <!-- Header with Cloud Login/Sync Status -->
+    <!-- Header -->
     <header>
       <div class="logo-box" onclick="navigateTo('home')">
         <h1>にほんご スタディ</h1>
         <p>일본어 학습 대시보드</p>
       </div>
       <div class="nav-actions">
-        <!-- User ID Sync Badge -->
         <div class="user-badge" onclick="openLoginModal()" id="userSyncBadge">
           <i data-lucide="cloud" style="width:14px;height:14px;"></i>
           <span id="currentUserIdText">로그인/동기화</span>
@@ -585,7 +584,6 @@
         <button class="btn btn-outline btn-icon" id="menuToggleBtn" onclick="toggleDropdown()">
           <i data-lucide="more-vertical"></i>
         </button>
-        <!-- 3-Dots Dropdown -->
         <div class="dropdown-menu" id="headerDropdown">
           <div class="dropdown-item" onclick="setStudyMode('ko_ja')">
             <i data-lucide="arrow-right-left"></i> 한 → 일 모드
@@ -988,7 +986,7 @@
     </main>
   </div>
 
-  <!-- Modal: Cloud ID Login & Multi-Device Sync (아이패드-스마트폰 동기화) -->
+  <!-- Modal: Cloud ID Login & Multi-Device Sync -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-content">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1336,7 +1334,6 @@
       }
     }
 
-    /* Cloud Synchronization Engine */
     function updateHeaderUserBadge() {
       const badgeText = document.getElementById('currentUserIdText');
       if (currentUserId) {
@@ -1366,11 +1363,7 @@
       saveState(false);
       updateHeaderUserBadge();
 
-      // Cloud Pull/Push logic using decentralized key-value persistence
-      const cloudEndpoint = `https://api.restful-api.dev/objects?id=${encodeURIComponent(currentUserId)}`;
-      
       try {
-        // Attempt fetch from cloud storage
         const response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(`https://kvdb.io/AnV24Xz6iZ4QxY7hW3vF8q/${currentUserId}`)}`);
         if (response.ok) {
           const cloudData = await response.json();
@@ -1390,7 +1383,6 @@
         console.log('New account initialization on cloud:', e);
       }
 
-      // If new, push current local data to cloud
       pushDataToCloudSilent();
       alert(`✨ [${currentUserId}] 아이디로 로그인되었습니다. 이제 모든 기기에서 동일한 아이디를 입력하면 데이터가 연동됩니다!`);
       closeModal('loginModal');
@@ -1444,7 +1436,7 @@
 
     /* ==========================================================================
        3. NAVIGATION & UI HELPERS
-       ========================================================================== */
+       ========================================================================= */
     function navigateTo(targetView) {
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
@@ -1560,7 +1552,7 @@
     }
 
     /* ==========================================================================
-       5. WORD FULL LIST VIEW (ALPHABETICAL & FAVORITES)
+       5. WORD FULL LIST VIEW
        ========================================================================== */
     function initWordListView() {
       renderWordListUnitPills();
@@ -2111,7 +2103,7 @@
     const AI_KNOWN_CORRECTIONS = {
       'せんせ': 'せんせい', '가코': 'がっこう', 'がっこ': 'がっこう', 'おばさん': 'おばさん', 'おばあさん': 'おばあさん',
       'とうきょう': 'とうきょう', 'きょうと': 'きょうと', 'おおさか': 'おおさか', 'びょういん': 'びょういん', 'びよういん': 'びよういん',
-      'おいし': 'おいしい', 'たか': 'たかい', 'やす': 'やすい', 'きれい': 'きれいな', 'ゆうめい': 'ゆうめいな',
+      'おいし': 'おいしい', 'たか': 'たかい', 'やす': 'やすい', 'きれい': 'きれいな', 'ゆうめ이': 'ゆうめいな',
       'ありがと': 'ありがとう', 'さよなら': 'さようなら'
     };
 
@@ -2589,4 +2581,38 @@
 
       saveState();
       closeModal('aiQuizModal');
-      document.
+      document.getElementById('aiTopicInput').value = '';
+      alert(`🤖 AI가 ${count}개의 퀴즈(주관식 & 객관식 세트)를 동시에 생성하여 등록했습니다!`);
+      filterQuizDataset();
+    }
+
+    /* ==========================================================================
+       12. STATS & WORD REASSIGNMENT
+       ========================================================================== */
+    function renderStatsView() {
+      document.getElementById('statTotalWords').textContent = `${words.length}개`;
+      const knownCount = words.filter(w => w.known).length;
+      document.getElementById('statKnownWords').textContent = `${knownCount}개`;
+      const favCount = words.filter(w => w.favorite).length;
+      document.getElementById('statFavWords').textContent = `${favCount}개`;
+      document.getElementById('statQuizSolved').textContent = `${totalSolvedQuizzes}회`;
+
+      renderWordManagementTable();
+    }
+
+    function renderWordManagementTable() {
+      const query = (document.getElementById('searchWordInput')?.value || '').toLowerCase().trim();
+      const tbody = document.getElementById('managementTableBody');
+      tbody.innerHTML = '';
+
+      const filtered = words.filter(w => 
+        w.ko.toLowerCase().includes(query) || 
+        w.ja.toLowerCase().includes(query) ||
+        w.pos.toLowerCase().includes(query) ||
+        w.unit.toLowerCase().includes(query)
+      );
+
+      filtered.sort((a, b) => a.ko.localeCompare(b.ko, 'ko-KR'));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:1
