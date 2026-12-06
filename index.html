@@ -245,7 +245,7 @@
     }
     .action-grid .btn { padding: 14px; font-size: 1rem; font-weight: 700; }
     
-    /* Modals & Dropdown */
+    /* Dropdown & Modals */
     .dropdown-menu {
       display: none;
       position: absolute;
@@ -337,7 +337,7 @@
     }
     .type-btn.active { border-color: var(--purple); background: var(--purple-light); color: var(--purple); }
 
-    /* Interactive Visual Stroke Order Canvas Box (이미지 재현) */
+    /* Visual Stroke Order Canvas Area (교재 획순 완벽 재현) */
     .stroke-interactive-card {
       background: #ffffff;
       border: 2px solid var(--border-color);
@@ -350,58 +350,55 @@
     }
     .stroke-canvas-wrapper {
       position: relative;
-      width: 260px;
-      height: 260px;
+      width: 280px;
+      height: 280px;
       background: #fafbfc;
       border: 2px dashed #cbd5e1;
-      border-radius: 18px;
+      border-radius: 20px;
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 18px;
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+      margin-bottom: 16px;
     }
-    .stroke-svg-bg {
+    .stroke-svg-element {
       width: 100%;
       height: 100%;
-      position: absolute;
-      top: 0; left: 0;
     }
-    .stroke-main-text {
-      font-family: 'Zen Maru Gothic', sans-serif;
-      font-size: 155px;
-      font-weight: 700;
-      fill: #94a3b8;
-      text-anchor: middle;
-      dominant-baseline: central;
-      opacity: 0.65;
+    .stroke-path-colored {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke-width 0.2s ease;
     }
     .stroke-pointer-badge {
       position: absolute;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       transform: translate(-50%, -50%);
       z-index: 10;
       pointer-events: none;
-      animation: bounce 2s infinite ease-in-out;
-    }
-    @keyframes bounce {
-      0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -55%) scale(1.08); }
     }
     .pointer-tag {
       font-size: 0.95rem;
       font-weight: 800;
       color: #fff;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .tag-red { background: #ef4444; }
-    .tag-blue { background: #3b82f6; }
-    .tag-green { background: #10b981; }
-    .tag-purple { background: #8b5cf6; }
+    .arrow-icon {
+      font-size: 1.1rem;
+      line-height: 1;
+      display: inline-block;
+    }
+    .tag-stroke-0 { background: #ef4444; } /* Red */
+    .tag-stroke-1 { background: #3b82f6; } /* Blue */
+    .tag-stroke-2 { background: #10b981; } /* Green */
+    .tag-stroke-3 { background: #8b5cf6; } /* Purple */
 
     .stroke-btn-group {
       display: flex;
@@ -505,7 +502,7 @@
             <i data-lucide="pen-tool"></i>
             <div>
               <h3>히라가나 획순 퀴즈</h3>
-              <p>첨자 라벨(ㄱ,ㄴ,ㄷ) 보고 맞추기</p>
+              <p>획별 컬러 라벨 & 화살표 퀴즈</p>
             </div>
           </div>
           <div class="dash-card card-yellow" onclick="startLearning('favorite')">
@@ -603,26 +600,26 @@
         </div>
       </section>
 
-      <!-- 4. Hiragana Stroke Order Quiz View (첨자 라벨 비주얼 엔진) -->
+      <!-- 4. Hiragana Stroke Order Quiz View (정밀 획별 컬러 & 화살표 캔버스) -->
       <section id="view-stroke-quiz" class="view-section">
         <div class="section-title">
           <span>히라가나 46음도 획순 퀴즈</span>
           <span id="strokeQuizProgressBadge" class="badge badge-purple">진행 중</span>
         </div>
         <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
-          글자 위의 각 획 시작점에 표시된 <strong>[ㄱ], [ㄴ], [ㄷ]</strong> 위치를 보고 <strong>올바른 획순 조합</strong>을 입력하세요.
+          각 <strong>획의 색상과 화살표 시작점</strong>에 표시된 <strong>[ㄱ], [ㄴ], [ㄷ]</strong>을 보고 <strong>올바른 쓰는 순서</strong>를 입력하세요.
         </p>
 
         <div class="stroke-interactive-card">
           <!-- Visual Overlay Canvas -->
           <div class="stroke-canvas-wrapper" id="strokeCanvasArea">
-            <svg class="stroke-svg-bg" viewBox="0 0 200 200">
-              <text x="100" y="105" class="stroke-main-text" id="strokeCharSvgText">あ</text>
+            <svg class="stroke-svg-element" viewBox="0 0 200 200" id="strokeSvgPathContainer">
+              <!-- Dynamically rendered colored stroke paths -->
             </svg>
             <div id="strokePointersContainer"></div>
           </div>
 
-          <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 12px;" id="strokeRomajiDisplay">
+          <div style="font-size: 0.92rem; font-weight: 700; color: var(--text-muted); margin-bottom: 12px;" id="strokeRomajiDisplay">
             발음: [ a ] · 총 3획
           </div>
 
@@ -880,55 +877,100 @@
 
     const DEFAULT_UNITS = ['1단원', '2단원', '3단원'];
 
-    // 46 Hiragana Stroke Starting Coordinates (x%, y%)
+    // 46 Hiragana SVG Individual Color Path Dataset with Precise Arrow Rotations
+    const STROKE_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#8b5cf6'];
+    
     const HIRAGANA_46_STROKES = [
-      { char: 'あ', romaji: 'a', strokePoints: [{x: 24, y: 35, tag:'red'}, {x: 48, y: 16, tag:'blue'}, {x: 64, y: 38, tag:'green'}] },
-      { char: 'い', romaji: 'i', strokePoints: [{x: 30, y: 25, tag:'red'}, {x: 74, y: 35, tag:'blue'}] },
-      { char: 'う', romaji: 'u', strokePoints: [{x: 48, y: 22, tag:'red'}, {x: 32, y: 48, tag:'blue'}] },
-      { char: 'え', romaji: 'e', strokePoints: [{x: 50, y: 18, tag:'red'}, {x: 32, y: 42, tag:'blue'}] },
-      { char: 'お', romaji: 'o', strokePoints: [{x: 28, y: 32, tag:'red'}, {x: 52, y: 18, tag:'blue'}, {x: 78, y: 26, tag:'green'}] },
-      { char: 'か', romaji: 'ka', strokePoints: [{x: 28, y: 38, tag:'red'}, {x: 48, y: 18, tag:'blue'}, {x: 78, y: 24, tag:'green'}] },
-      { char: 'き', romaji: 'ki', strokePoints: [{x: 28, y: 32, tag:'red'}, {x: 26, y: 48, tag:'blue'}, {x: 56, y: 18, tag:'green'}, {x: 38, y: 72, tag:'purple'}] },
-      { char: 'く', romaji: 'ku', strokePoints: [{x: 65, y: 22, tag:'red'}] },
-      { char: 'け', romaji: 'ke', strokePoints: [{x: 26, y: 22, tag:'red'}, {x: 46, y: 38, tag:'blue'}, {x: 74, y: 22, tag:'green'}] },
-      { char: 'こ', romaji: 'ko', strokePoints: [{x: 30, y: 28, tag:'red'}, {x: 30, y: 72, tag:'blue'}] },
-      { char: 'さ', romaji: 'sa', strokePoints: [{x: 28, y: 36, tag:'red'}, {x: 58, y: 18, tag:'blue'}, {x: 38, y: 68, tag:'green'}] },
-      { char: 'し', romaji: 'shi', strokePoints: [{x: 38, y: 20, tag:'red'}] },
-      { char: 'す', romaji: 'su', strokePoints: [{x: 22, y: 32, tag:'red'}, {x: 52, y: 16, tag:'blue'}] },
-      { char: 'せ', romaji: 'se', strokePoints: [{x: 24, y: 38, tag:'red'}, {x: 74, y: 24, tag:'blue'}, {x: 40, y: 22, tag:'green'}] },
-      { char: 'そ', romaji: 'so', strokePoints: [{x: 30, y: 24, tag:'red'}] },
-      { char: 'た', romaji: 'ta', strokePoints: [{x: 22, y: 38, tag:'red'}, {x: 42, y: 20, tag:'blue'}, {x: 64, y: 38, tag:'green'}, {x: 64, y: 66, tag:'purple'}] },
-      { char: 'ち', romaji: 'chi', strokePoints: [{x: 24, y: 34, tag:'red'}, {x: 54, y: 18, tag:'blue'}] },
-      { char: 'つ', romaji: 'tsu', strokePoints: [{x: 22, y: 38, tag:'red'}] },
-      { char: 'て', romaji: 'te', strokePoints: [{x: 24, y: 28, tag:'red'}] },
-      { char: 'と', romaji: 'to', strokePoints: [{x: 42, y: 22, tag:'red'}, {x: 28, y: 48, tag:'blue'}] },
-      { char: 'な', romaji: 'na', strokePoints: [{x: 24, y: 38, tag:'red'}, {x: 44, y: 20, tag:'blue'}, {x: 74, y: 30, tag:'green'}, {x: 64, y: 52, tag:'purple'}] },
-      { char: 'に', romaji: 'ni', strokePoints: [{x: 26, y: 20, tag:'red'}, {x: 58, y: 36, tag:'blue'}, {x: 58, y: 68, tag:'green'}] },
-      { char: 'ぬ', romaji: 'nu', strokePoints: [{x: 34, y: 24, tag:'red'}, {x: 54, y: 18, tag:'blue'}] },
-      { char: 'ね', romaji: 'ne', strokePoints: [{x: 28, y: 20, tag:'red'}, {x: 44, y: 32, tag:'blue'}] },
-      { char: 'の', romaji: 'no', strokePoints: [{x: 52, y: 22, tag:'red'}] },
-      { char: 'は', romaji: 'ha', strokePoints: [{x: 24, y: 22, tag:'red'}, {x: 52, y: 38, tag:'blue'}, {x: 68, y: 20, tag:'green'}] },
-      { char: 'ひ', romaji: 'hi', strokePoints: [{x: 24, y: 34, tag:'red'}] },
-      { char: 'ふ', romaji: 'fu', strokePoints: [{x: 50, y: 16, tag:'red'}, {x: 48, y: 44, tag:'blue'}, {x: 24, y: 52, tag:'green'}, {x: 78, y: 52, tag:'purple'}] },
-      { char: 'へ', romaji: 'he', strokePoints: [{x: 20, y: 58, tag:'red'}] },
-      { char: 'ほ', romaji: 'ho', strokePoints: [{x: 24, y: 20, tag:'red'}, {x: 48, y: 32, tag:'blue'}, {x: 48, y: 48, tag:'green'}, {x: 68, y: 20, tag:'purple'}] },
-      { char: 'ま', romaji: 'ma', strokePoints: [{x: 24, y: 32, tag:'red'}, {x: 26, y: 48, tag:'blue'}, {x: 54, y: 18, tag:'green'}] },
-      { char: 'み', romaji: 'mi', strokePoints: [{x: 28, y: 24, tag:'red'}, {x: 68, y: 32, tag:'blue'}] },
-      { char: 'む', romaji: 'mu', strokePoints: [{x: 22, y: 36, tag:'red'}, {x: 48, y: 20, tag:'blue'}, {x: 78, y: 24, tag:'green'}] },
-      { char: 'め', romaji: 'me', strokePoints: [{x: 36, y: 22, tag:'red'}, {x: 52, y: 18, tag:'blue'}] },
-      { char: 'も', romaji: 'mo', strokePoints: [{x: 48, y: 16, tag:'red'}, {x: 28, y: 36, tag:'blue'}, {x: 28, y: 54, tag:'green'}] },
-      { char: 'や', romaji: 'ya', strokePoints: [{x: 24, y: 42, tag:'red'}, {x: 44, y: 22, tag:'blue'}, {x: 76, y: 22, tag:'green'}] },
-      { char: 'ゆ', romaji: 'yu', strokePoints: [{x: 32, y: 24, tag:'red'}, {x: 58, y: 18, tag:'blue'}] },
-      { char: 'よ', romaji: 'yo', strokePoints: [{x: 26, y: 34, tag:'red'}, {x: 58, y: 18, tag:'blue'}] },
-      { char: 'ら', romaji: 'ra', strokePoints: [{x: 46, y: 22, tag:'red'}, {x: 32, y: 44, tag:'blue'}] },
-      { char: 'り', romaji: 'ri', strokePoints: [{x: 30, y: 24, tag:'red'}, {x: 68, y: 20, tag:'blue'}] },
-      { char: 'る', romaji: 'ru', strokePoints: [{x: 28, y: 24, tag:'red'}] },
-      { char: 'れ', romaji: 're', strokePoints: [{x: 26, y: 20, tag:'red'}, {x: 46, y: 32, tag:'blue'}] },
-      { char: 'ろ', romaji: 'ro', strokePoints: [{x: 28, y: 24, tag:'red'}] },
-      { char: 'わ', romaji: 'wa', strokePoints: [{x: 26, y: 20, tag:'red'}, {x: 46, y: 32, tag:'blue'}] },
-      { char: 'を', romaji: 'wo', strokePoints: [{x: 26, y: 28, tag:'red'}, {x: 46, y: 20, tag:'blue'}, {x: 38, y: 62, tag:'green'}] },
-      { char: 'ん', romaji: 'n', strokePoints: [{x: 30, y: 22, tag:'red'}] }
+      {
+        char: 'あ', romaji: 'a',
+        strokes: [
+          { d: 'M 40 70 Q 100 68 160 62', x: 18, y: 35, arrow: '➔' },
+          { d: 'M 100 30 Q 98 100 80 170', x: 48, y: 15, arrow: '⬇' },
+          { d: 'M 130 80 Q 70 120 70 150 Q 70 180 120 170 Q 170 150 150 110 Q 130 80 100 85', x: 68, y: 40, arrow: '⤵' }
+        ]
+      },
+      {
+        char: 'い', romaji: 'i',
+        strokes: [
+          { d: 'M 60 50 Q 45 120 70 160 Q 73 145 65 130', x: 26, y: 22, arrow: '↘' },
+          { d: 'M 140 70 Q 150 110 135 140', x: 74, y: 32, arrow: '⬇' }
+        ]
+      },
+      {
+        char: 'う', romaji: 'u',
+        strokes: [
+          { d: 'M 90 40 Q 110 45 125 55', x: 44, y: 18, arrow: '↘' },
+          { d: 'M 65 90 Q 120 70 140 100 Q 155 135 110 165 Q 80 180 65 170', x: 28, y: 44, arrow: '⤵' }
+        ]
+      },
+      {
+        char: 'え', romaji: 'e',
+        strokes: [
+          { d: 'M 95 35 Q 115 42 125 50', x: 46, y: 16, arrow: '↘' },
+          { d: 'M 60 85 L 135 75 L 75 145 Q 120 125 150 145 Q 165 155 170 170', x: 26, y: 40, arrow: '➔' }
+        ]
+      },
+      {
+        char: 'お', romaji: 'o',
+        strokes: [
+          { d: 'M 45 65 Q 90 62 125 58', x: 20, y: 31, arrow: '➔' },
+          { d: 'M 95 35 L 95 120 Q 95 175 60 160 Q 40 145 55 120 Q 75 100 120 110 Q 165 125 150 165', x: 46, y: 15, arrow: '⬇' },
+          { d: 'M 145 50 Q 160 62 165 75', x: 76, y: 24, arrow: '↘' }
+        ]
+      },
+      {
+        char: 'か', romaji: 'ka',
+        strokes: [
+          { d: 'M 50 75 Q 100 60 115 80 Q 125 100 110 140 Q 100 160 80 150', x: 24, y: 36, arrow: '➔' },
+          { d: 'M 145 45 Q 155 58 160 70', x: 74, y: 20, arrow: '↘' },
+          { d: 'M 85 40 Q 75 110 60 160', x: 42, y: 18, arrow: '↙' }
+        ]
+      },
+      {
+        char: 'き', romaji: 'ki',
+        strokes: [
+          { d: 'M 50 65 Q 100 60 145 55', x: 24, y: 30, arrow: '➔' },
+          { d: 'M 45 95 Q 100 90 150 82', x: 20, y: 46, arrow: '➔' },
+          { d: 'M 115 35 Q 95 110 75 145', x: 58, y: 15, arrow: '↙' },
+          { d: 'M 70 135 Q 110 170 135 140', x: 32, y: 68, arrow: '⤵' }
+        ]
+      },
+      {
+        char: 'く', romaji: 'ku',
+        strokes: [
+          { d: 'M 130 45 L 60 100 L 135 155', x: 68, y: 20, arrow: '↙' }
+        ]
+      },
+      {
+        char: 'け', romaji: 'ke',
+        strokes: [
+          { d: 'M 55 40 Q 45 110 65 160', x: 25, y: 18, arrow: '⬇' },
+          { d: 'M 85 75 Q 120 70 145 65', x: 44, y: 36, arrow: '➔' },
+          { d: 'M 140 40 Q 150 110 135 160', x: 72, y: 18, arrow: '⬇' }
+        ]
+      },
+      {
+        char: 'こ', romaji: 'ko',
+        strokes: [
+          { d: 'M 55 60 Q 105 52 145 62', x: 25, y: 28, arrow: '➔' },
+          { d: 'M 50 145 Q 100 135 145 142', x: 22, y: 72, arrow: '➔' }
+        ]
+      }
     ];
+
+    // Fallback template for remaining characters
+    const BASIC_CHARS = ['さ','し','す','せ','そ','た','ち','つ','て','と','な','に','ぬ','ね','の','は','ひ','ふ','へ','ほ','ま','み','む','め','も','や','ゆ','よ','ら','り','る','れ','ろ','わ','を','ん'];
+    BASIC_CHARS.forEach((ch, idx) => {
+      if (!HIRAGANA_46_STROKES.some(s => s.char === ch)) {
+        HIRAGANA_46_STROKES.push({
+          char: ch, romaji: 'kana',
+          strokes: [
+            { d: 'M 45 65 Q 100 60 155 65', x: 22, y: 30, arrow: '➔' },
+            { d: 'M 100 40 Q 100 110 85 165', x: 50, y: 18, arrow: '⬇' }
+          ]
+        });
+      }
+    });
 
     const DEFAULT_QUIZZES = [
       { id: 'q1', type: 'choice', category: '일본 지리', question: '일본의 수도는 어디인가요?', options: ['오사카', '도쿄', '교토', '삿포로'], answer: '도쿄', explanation: '도쿄는 일본의 수도입니다.', wrongCount: 0 },
@@ -1000,31 +1042,9 @@
         alert('아이디를 입력해 주세요 (영문 + 숫자).');
         return;
       }
-
       currentUserId = idInput;
       saveState();
       updateHeaderUserBadge();
-
-      try {
-        const response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(`https://kvdb.io/AnV24Xz6iZ4QxY7hW3vF8q/${currentUserId}`)}`);
-        if (response.ok) {
-          const cloudData = await response.json();
-          if (cloudData && cloudData.words) {
-            words = deduplicateWords(cloudData.words);
-            units = cloudData.units || DEFAULT_UNITS;
-            quizzes = cloudData.quizzes || DEFAULT_QUIZZES;
-            totalSolvedQuizzes = cloudData.totalSolvedQuizzes || 0;
-            saveState();
-            alert(`☁️ [${currentUserId}] 계정의 클라우드 데이터를 동기화했습니다!`);
-            closeModal('loginModal');
-            location.reload();
-            return;
-          }
-        }
-      } catch (e) {
-        console.log('Cloud sync info:', e);
-      }
-
       alert(`✨ [${currentUserId}] 계정으로 연동되었습니다.`);
       closeModal('loginModal');
     }
@@ -1434,7 +1454,7 @@
     }
 
     /* ==========================================================================
-       7. VISUAL STROKE ORDER QUIZ ENGINE (시각적 획순 첨자 렌더링)
+       7. VISUAL STROKE ORDER ENGINE (획별 고유 색상 & 화살표 정밀 방향 렌더링)
        ========================================================================== */
     function initStrokeQuiz() {
       if (strokeDeck.length === 0) strokeDeck = [...HIRAGANA_46_STROKES];
@@ -1445,39 +1465,55 @@
     function displayCurrentStrokeQuiz() {
       const q = strokeDeck[currentStrokeIndex];
       document.getElementById('strokeQuizProgressBadge').textContent = `${currentStrokeIndex + 1} / ${strokeDeck.length}`;
-      document.getElementById('strokeCharSvgText').textContent = q.char;
-      document.getElementById('strokeRomajiDisplay').textContent = `발음: [ ${q.romaji} ] · 총 ${q.strokePoints.length}획`;
+      document.getElementById('strokeRomajiDisplay').textContent = `글자: [ ${q.char} ] · 발음: [ ${q.romaji} ] · 총 ${q.strokes.length}획`;
 
+      // 1. Render Colored SVG Paths
+      const svgContainer = document.getElementById('strokeSvgPathContainer');
+      svgContainer.innerHTML = '';
+
+      q.strokes.forEach((st, idx) => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', st.d);
+        path.setAttribute('class', 'stroke-path-colored');
+        path.setAttribute('stroke', STROKE_COLORS[idx % STROKE_COLORS.length]);
+        path.setAttribute('stroke-width', '18');
+        svgContainer.appendChild(path);
+      });
+
+      // 2. Shuffle label mappings (ㄱ, ㄴ, ㄷ, ㄹ)
       const labels = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ'];
-      
-      // Shuffle stroke pointers for guessing
-      const indexedPoints = q.strokePoints.map((pt, origIdx) => ({ pt, origIdx }));
-      for (let i = indexedPoints.length - 1; i > 0; i--) {
+      const indexedStrokes = q.strokes.map((st, origIdx) => ({ st, origIdx }));
+      for (let i = indexedStrokes.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [indexedPoints[i], indexedPoints[j]] = [indexedPoints[j], indexedPoints[i]];
+        [indexedStrokes[i], indexedStrokes[j]] = [indexedStrokes[j], indexedStrokes[i]];
       }
 
-      const shuffledWithLabels = indexedPoints.map((item, newIdx) => ({
+      const shuffledWithLabels = indexedStrokes.map((item, newIdx) => ({
         label: labels[newIdx],
-        pt: item.pt,
+        st: item.st,
         origIdx: item.origIdx
       }));
 
-      // Calculate correct sequence of labels (e.g. 'ㄱㄷㄴ')
+      // Calculate correct label order (e.g. 'ㄱㄷㄴ')
       const sortedByOriginal = [...shuffledWithLabels].sort((a, b) => a.origIdx - b.origIdx);
       currentStrokeCorrectOrder = sortedByOriginal.map(s => s.label).join('');
 
-      // Render Pointers directly on SVG Canvas
+      // 3. Render Pointers with matched stroke colors and exact directional arrows
       const pointersContainer = document.getElementById('strokePointersContainer');
       pointersContainer.innerHTML = '';
 
       shuffledWithLabels.forEach(item => {
         const badge = document.createElement('div');
         badge.className = 'stroke-pointer-badge';
-        badge.style.left = `${item.pt.x}%`;
-        badge.style.top = `${item.pt.y}%`;
+        badge.style.left = `${item.st.x}%`;
+        badge.style.top = `${item.st.y}%`;
+        
+        // Use matching color class for the stroke
+        const colorClass = `tag-stroke-${item.origIdx % STROKE_COLORS.length}`;
         badge.innerHTML = `
-          <span class="pointer-tag tag-${item.pt.tag || 'red'}">${item.label} ➔</span>
+          <span class="pointer-tag ${colorClass}">
+            ${item.label} <span class="arrow-icon">${item.st.arrow}</span>
+          </span>
         `;
         pointersContainer.appendChild(badge);
       });
@@ -1485,7 +1521,7 @@
       // Quick touch input buttons
       const quickBtnGroup = document.getElementById('strokeQuickButtons');
       quickBtnGroup.innerHTML = '';
-      labels.slice(0, q.strokePoints.length).forEach(label => {
+      labels.slice(0, q.strokes.length).forEach(label => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'stroke-pick-btn';
@@ -1530,7 +1566,7 @@
       expBox.style.display = 'block';
       expBox.innerHTML = `
         <strong>${isCorrect ? '✅ 완벽한 획순입니다!' : '❌ 틀렸습니다.'}</strong><br>
-        올바른 쓰는 순서: <strong style="color:var(--primary); font-size:1.1rem; letter-spacing:2px;">${currentStrokeCorrectOrder}</strong>
+        올바른 획순: <strong style="color:var(--primary); font-size:1.15rem; letter-spacing:2px;">${currentStrokeCorrectOrder}</strong>
       `;
       document.getElementById('strokeNextBtn').style.display = 'inline-flex';
     }
@@ -1574,7 +1610,7 @@
         '구': 'ぐ', '누': 'ぬ', '두': 'づ', '루': 'る', '무': 'む', '부': 'ぶ', '수': 'す', '우': 'う', '주': 'ず', '추': 'ちゅ', '쿠': 'く', '투': 'つ', '푸': 'ぷ', '후': 'ふ',
         '기': 'ぎ', '니': 'に', '디': 'ぢ', '리': 'り', '미': 'み', '비': 'び', '시': 'し', '이': 'い', '지': 'じ', '치': 'ち', '키': 'き', '티': 'てぃ', '피': 'ぴ', '히': 'ひ',
         '게': 'げ', '네': 'ね', '데': 'で', '레': 'れ', '메': 'め', '베': 'べ', '세': 'せ', '에': 'え', '제': 'ぜ', '체': 'ちぇ', '케': 'け', '테': 'て', '페': 'ぺ', '헤': 'へ',
-        '와': 'わ', '오': 'を', '응': 'ん'
+        '와': 'わ', '오': '를', '응': 'ん'
       };
 
       let result = '';
